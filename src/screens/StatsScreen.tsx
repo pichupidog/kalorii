@@ -3,7 +3,12 @@ import { useApp } from '../store'
 import { addDays, todayISO } from '../lib/date'
 import { periodSummary, streakDays } from '../lib/selectors'
 import { fmtDecimal, fmtInt } from '../lib/calc'
-import { KcalBars } from '../components/Charts'
+import {
+  SLEEP_GOAL_MINUTES,
+  formatSleepDuration,
+  sleepSummary,
+} from '../lib/sleep'
+import { KcalBars, SleepBars } from '../components/Charts'
 import { EmptyState, Segmented } from '../components/Controls'
 
 export function StatsScreen() {
@@ -12,6 +17,7 @@ export function StatsScreen() {
   const days = period === '7' ? 7 : 30
   const summary = periodSummary(state, days)
   const streak = streakDays(state.entries)
+  const sleep = sleepSummary(state.sleeps, days)
 
   const from = addDays(todayISO(), -(days - 1))
   const inPeriod = state.weights
@@ -164,6 +170,48 @@ export function StatsScreen() {
           </section>
         </>
       )}
+
+      <section className="card">
+        <div className="card-head">
+          <h2 className="card-title">Сон</h2>
+          <span className="card-caption">за {days} дней</span>
+        </div>
+
+        {sleep.count === 0 ? (
+          <EmptyState
+            title="Нет записей о сне"
+            text="Добавьте сон во вкладке «Сон» — здесь появятся средняя длительность, качество и заряд."
+          />
+        ) : (
+          <>
+            <div className="sleep-stat-row">
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">{formatSleepDuration(sleep.avgMinutes)}</span>
+                <span className="sleep-stat-label">средний сон</span>
+              </div>
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">{fmtDecimal(sleep.avgQuality)}</span>
+                <span className="sleep-stat-label">качество из 5</span>
+              </div>
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">{fmtDecimal(sleep.avgEnergy)}</span>
+                <span className="sleep-stat-label">заряд из 10</span>
+              </div>
+            </div>
+
+            <SleepBars days={sleep.nights} goalMinutes={SLEEP_GOAL_MINUTES} height={120} />
+
+            <div className="chart-legend">
+              <span className="legend-item">
+                <span className="legend-dot legend-dot--sleep" /> сон
+              </span>
+              <span className="legend-item">
+                <span className="legend-line" /> цель 8 ч
+              </span>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   )
 }

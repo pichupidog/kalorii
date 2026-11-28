@@ -55,7 +55,7 @@ const problems = []
 page.on('pageerror', (error) => problems.push(error.message))
 
 const readBuild = async () => {
-  await page.locator('.tab').nth(3).click()
+  await page.locator('.tab').nth(4).click()
   await page.waitForTimeout(200)
   return page.locator('.about-meta').textContent()
 }

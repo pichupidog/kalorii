@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { DayStat } from '../lib/selectors'
+import type { SleepDay } from '../lib/sleep'
 import { formatDayShort } from '../lib/date'
 
 interface WeightPoint {
@@ -178,6 +179,68 @@ export function KcalBars({ days, target, height = 150, showValues = false }: Kca
           if (!day.logged) classes.push('is-empty')
           else if (isOver) classes.push('is-over')
           return <rect key={day.date} x={x} y={yPos} width={barWidth} height={barHeight} rx={2} className={classes.join(' ')} />
+        })}
+      </svg>
+      <div className="chart-x">
+        <span>{formatDayShort(days[0].date)}</span>
+        <span>{formatDayShort(days[days.length - 1].date)}</span>
+      </div>
+    </div>
+  )
+}
+
+interface SleepBarsProps {
+  days: SleepDay[]
+  goalMinutes?: number
+  height?: number
+}
+
+/** Столбики длительности сна по дням с линией цели. */
+export function SleepBars({ days, goalMinutes = 480, height = 140 }: SleepBarsProps) {
+  const padTop = 10
+  const padBottom = 8
+  const gap = 3
+
+  if (days.length === 0) return <div className="chart-empty">Нет данных</div>
+
+  const maxValue = Math.max(goalMinutes, ...days.map((day) => day.minutes)) * 1.12
+  const barWidth = Math.max(2, (VIEW_W - gap * (days.length - 1)) / days.length)
+  const innerH = height - padTop - padBottom
+
+  return (
+    <div className="chart">
+      <svg
+        viewBox={`0 0 ${VIEW_W} ${height}`}
+        className="chart-svg"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Длительность сна по дням"
+      >
+        <line
+          x1={0}
+          x2={VIEW_W}
+          y1={padTop + innerH - (goalMinutes / maxValue) * innerH}
+          y2={padTop + innerH - (goalMinutes / maxValue) * innerH}
+          className="chart-target"
+          vectorEffect="non-scaling-stroke"
+        />
+        {days.map((day, index) => {
+          const barHeight = day.minutes > 0 ? Math.max(3, (day.minutes / maxValue) * innerH) : 2
+          const x = index * (barWidth + gap)
+          const y = padTop + innerH - barHeight
+          const classes = ['chart-bar', 'chart-bar--sleep']
+          if (!day.logged) classes.push('is-empty')
+          return (
+            <rect
+              key={day.date}
+              x={x}
+              y={y}
+              width={barWidth}
+              height={barHeight}
+              rx={2}
+              className={classes.join(' ')}
+            />
+          )
         })}
       </svg>
       <div className="chart-x">

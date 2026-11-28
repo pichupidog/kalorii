@@ -72,6 +72,26 @@ export interface WeightEntry {
   createdAt: number
 }
 
+/** Ощущение после сна. */
+export type SleepFeeling = 'rested' | 'good' | 'neutral' | 'heavy' | 'broken'
+
+export interface SleepEntry {
+  id: string
+  /** день пробуждения: сон «за ночь с 27 на 28» относится к 28-му */
+  date: string
+  bedTime: string
+  wakeTime: string
+  /** длительность в минутах, считается по времени */
+  minutes: number
+  /** как спалось, 1–5 */
+  quality: number
+  feeling: SleepFeeling
+  /** насколько заряжен, 1–10 */
+  energy: number
+  note: string
+  createdAt: number
+}
+
 export interface Settings {
   theme: Theme
 }
@@ -84,7 +104,8 @@ export interface AppState {
   foods: Food[]
   entries: Entry[]
   weights: WeightEntry[]
+  sleeps: SleepEntry[]
   settings: Settings
 }
 
-export type TabId = 'today' | 'weight' | 'stats' | 'foods' | 'settings'
+export type TabId = 'today' | 'sleep' | 'weight' | 'stats' | 'settings'

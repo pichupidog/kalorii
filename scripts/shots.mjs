@@ -228,12 +228,12 @@ await step('засеять историю', async () => {
 await shot('10-today-demo')
 
 await step('вкладка вес', async () => {
-  await page.locator('.tab').nth(1).click()
+  await page.locator('.tab').nth(2).click()
 })
 await shot('11-weight')
 
 await step('вкладка статистика', async () => {
-  await page.locator('.tab').nth(2).click()
+  await page.locator('.tab').nth(3).click()
 })
 await shot('12-stats')
 
@@ -243,7 +243,7 @@ await step('статистика 30 дней', async () => {
 await shot('13-stats-30')
 
 await step('вкладка ещё', async () => {
-  await page.locator('.tab').nth(3).click()
+  await page.locator('.tab').nth(4).click()
 })
 await shot('14-settings')
 
@@ -272,7 +272,7 @@ await step('сегодня в тёмной теме', async () => {
 await shot('17-today-dark')
 
 await step('вес в тёмной теме', async () => {
-  await page.locator('.tab').nth(1).click()
+  await page.locator('.tab').nth(2).click()
 })
 await shot('18-weight-dark')
 

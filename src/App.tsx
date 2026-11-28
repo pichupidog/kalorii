@@ -5,6 +5,7 @@ import { todayISO } from './lib/date'
 import { TabBar } from './components/TabBar'
 import { Onboarding } from './screens/Onboarding'
 import { TodayScreen } from './screens/TodayScreen'
+import { SleepScreen } from './screens/SleepScreen'
 import { WeightScreen } from './screens/WeightScreen'
 import { StatsScreen } from './screens/StatsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -49,6 +50,7 @@ export function App() {
         {tab === 'today' ? (
           <TodayScreen date={date} onDateChange={setDate} onAddFood={setAddingFood} />
         ) : null}
+        {tab === 'sleep' ? <SleepScreen /> : null}
         {tab === 'weight' ? <WeightScreen /> : null}
         {tab === 'stats' ? <StatsScreen /> : null}
         {tab === 'settings' ? <SettingsScreen /> : null}

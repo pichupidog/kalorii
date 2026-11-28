@@ -36,7 +36,7 @@ if (await page.locator('.onboarding').isVisible()) {
   await page.waitForTimeout(300)
 }
 
-await page.locator('.tab').nth(3).click()
+await page.locator('.tab').nth(4).click()
 await page.waitForTimeout(250)
 console.log('версия на экране:', (await page.locator('.about-meta').textContent())?.trim())
 await page.screenshot({ path: 'shots/live-04-version.png' })

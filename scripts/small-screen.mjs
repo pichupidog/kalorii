@@ -123,9 +123,9 @@ await page.screenshot({ path: path.join(SHOTS, 'se-01-today.png') })
 await overflow('today')
 
 for (const [index, name] of [
-  [1, 'weight'],
-  [2, 'stats'],
-  [3, 'settings'],
+  [2, 'weight'],
+  [3, 'stats'],
+  [4, 'settings'],
 ]) {
   await page.locator('.tab').nth(index).click()
   await page.waitForTimeout(280)

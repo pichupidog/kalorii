@@ -5,6 +5,7 @@ import type {
   Food,
   Meal,
   Profile,
+  SleepEntry,
   Targets,
   Theme,
   WeightEntry,
@@ -12,6 +13,7 @@ import type {
 import { SEED_FOODS } from './lib/foods'
 import { autoTargets } from './lib/calc'
 import { todayISO } from './lib/date'
+import { calcSleepMinutes } from './lib/sleep'
 
 const STORAGE_KEY = 'calorie-app.v1'
 
@@ -40,6 +42,7 @@ function emptyState(): AppState {
     foods: SEED_FOODS.map((f) => ({ ...f })),
     entries: [],
     weights: [],
+    sleeps: [],
     settings: { theme: 'system' },
   }
 }
@@ -101,6 +104,31 @@ function normalizeWeight(raw: unknown): WeightEntry | null {
   }
 }
 
+function normalizeSleep(raw: unknown): SleepEntry | null {
+  if (!raw || typeof raw !== 'object') return null
+  const s = raw as Record<string, unknown>
+  const date = str(s.date)
+  if (!date) return null
+  const bedTime = /^\d{2}:\d{2}$/.test(str(s.bedTime)) ? str(s.bedTime) : '23:30'
+  const wakeTime = /^\d{2}:\d{2}$/.test(str(s.wakeTime)) ? str(s.wakeTime) : '07:00'
+  const feeling = str(s.feeling, 'neutral')
+  const allowed: SleepEntry['feeling'][] = ['rested', 'good', 'neutral', 'heavy', 'broken']
+  return {
+    id: str(s.id) || uid(),
+    date,
+    bedTime,
+    wakeTime,
+    minutes: Math.min(24 * 60, Math.max(1, Math.round(num(s.minutes, calcSleepMinutes(bedTime, wakeTime))))),
+    quality: Math.min(5, Math.max(1, Math.round(num(s.quality, 3)))),
+    feeling: allowed.includes(feeling as SleepEntry['feeling'])
+      ? (feeling as SleepEntry['feeling'])
+      : 'neutral',
+    energy: Math.min(10, Math.max(1, Math.round(num(s.energy, 5)))),
+    note: str(s.note),
+    createdAt: num(s.createdAt, Date.now()),
+  }
+}
+
 function normalize(raw: unknown): AppState {
   const base = emptyState()
   if (!raw || typeof raw !== 'object') return base
@@ -147,6 +175,11 @@ function normalize(raw: unknown): AppState {
     : []
   weights.sort((a, b) => a.date.localeCompare(b.date))
 
+  const sleeps: SleepEntry[] = Array.isArray(r.sleeps)
+    ? (r.sleeps.map(normalizeSleep).filter(Boolean) as SleepEntry[])
+    : []
+  sleeps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+
   const settingsRaw = (r.settings ?? {}) as Record<string, unknown>
   const theme = str(settingsRaw.theme, 'system') as Theme
 
@@ -158,6 +191,7 @@ function normalize(raw: unknown): AppState {
     foods,
     entries,
     weights,
+    sleeps,
     settings: { theme: ['system', 'light', 'dark'].includes(theme) ? theme : 'system' },
   }
 }
@@ -304,6 +338,22 @@ export const actions = {
       weights,
       profile: latest ? { ...state.profile, weightKg: latest.kg } : state.profile,
     })
+  },
+
+  addSleep(input: Omit<SleepEntry, 'id' | 'createdAt'>): void {
+    const sleep: SleepEntry = { ...input, id: uid(), createdAt: Date.now() }
+    commit({ ...state, sleeps: [...state.sleeps, sleep] })
+  },
+
+  updateSleep(id: string, patch: Partial<SleepEntry>): void {
+    commit({
+      ...state,
+      sleeps: state.sleeps.map((sleep) => (sleep.id === id ? { ...sleep, ...patch } : sleep)),
+    })
+  },
+
+  deleteSleep(id: string): void {
+    commit({ ...state, sleeps: state.sleeps.filter((sleep) => sleep.id !== id) })
   },
 
   setTheme(theme: Theme): void {
