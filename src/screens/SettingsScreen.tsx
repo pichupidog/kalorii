@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { ProductLibrarySheet } from './ProductLibrary'
 
-const APP_VERSION = '1.3.0'
+const APP_VERSION = '1.3.1'
 
 function buildStamp(): string {
   try {

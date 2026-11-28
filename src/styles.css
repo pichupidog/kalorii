@@ -20,6 +20,7 @@
   --body-1: #7b79f0;
   --body-2: #6b8ef2;
   --body-3: #57c4f2;
+  --body-line: #5e5ce6;
   --radius: 20px;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px rgba(16, 24, 40, 0.05);
   --tabbar-h: 54px;
@@ -46,6 +47,7 @@
   --body-1: #8f8dfa;
   --body-2: #7ea2fa;
   --body-3: #66cdf8;
+  --body-line: #9a98ff;
   --shadow: none;
   color-scheme: dark;
 }
@@ -1583,28 +1585,30 @@ input[type='search']::-webkit-search-decoration {
 
 .body-svg {
   width: 100%;
-  max-width: 220px;
+  max-width: 250px;
   height: auto;
   display: block;
 }
 
-.body-silhouette {
-  opacity: 0.26;
+.body-shape {
+  fill: var(--body-line);
 }
 
-[data-theme='dark'] .body-silhouette {
-  opacity: 0.34;
+.body-head {
+  fill: none;
+  stroke: var(--body-line);
+  stroke-width: 6.6;
 }
 
 .body-label {
-  font-size: 7px;
+  font-size: 7.2px;
   font-weight: 700;
   letter-spacing: 0.11em;
   fill: var(--text-3);
 }
 
 .body-value {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.01em;
   fill: var(--text);
