@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon'
 export const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'today', label: 'Сегодня', icon: 'today' },
   { id: 'sleep', label: 'Сон', icon: 'moon' },
-  { id: 'weight', label: 'Вес', icon: 'weight' },
+  { id: 'weight', label: 'Тело', icon: 'body' },
   { id: 'stats', label: 'Статистика', icon: 'stats' },
   { id: 'settings', label: 'Ещё', icon: 'settings' },
 ]

@@ -3,6 +3,7 @@ import type {
   AppState,
   Entry,
   Food,
+  MeasureEntry,
   Meal,
   Profile,
   SleepEntry,
@@ -43,6 +44,7 @@ function emptyState(): AppState {
     entries: [],
     weights: [],
     sleeps: [],
+    measures: [],
     settings: { theme: 'system' },
   }
 }
@@ -129,6 +131,26 @@ function normalizeSleep(raw: unknown): SleepEntry | null {
   }
 }
 
+function normalizeMeasure(raw: unknown): MeasureEntry | null {
+  if (!raw || typeof raw !== 'object') return null
+  const m = raw as Record<string, unknown>
+  const date = str(m.date)
+  if (!date) return null
+  const cm = (value: unknown): number | null => {
+    if (!isNum(value) || value <= 0) return null
+    return Math.round(Math.min(300, Math.max(10, value)) * 10) / 10
+  }
+  return {
+    id: str(m.id) || uid(),
+    date,
+    chest: cm(m.chest),
+    waist: cm(m.waist),
+    hips: cm(m.hips),
+    biceps: cm(m.biceps),
+    createdAt: num(m.createdAt, Date.now()),
+  }
+}
+
 function normalize(raw: unknown): AppState {
   const base = emptyState()
   if (!raw || typeof raw !== 'object') return base
@@ -180,6 +202,11 @@ function normalize(raw: unknown): AppState {
     : []
   sleeps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
 
+  const measures: MeasureEntry[] = Array.isArray(r.measures)
+    ? (r.measures.map(normalizeMeasure).filter(Boolean) as MeasureEntry[])
+    : []
+  measures.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+
   const settingsRaw = (r.settings ?? {}) as Record<string, unknown>
   const theme = str(settingsRaw.theme, 'system') as Theme
 
@@ -192,6 +219,7 @@ function normalize(raw: unknown): AppState {
     entries,
     weights,
     sleeps,
+    measures,
     settings: { theme: ['system', 'light', 'dark'].includes(theme) ? theme : 'system' },
   }
 }
@@ -354,6 +382,24 @@ export const actions = {
 
   deleteSleep(id: string): void {
     commit({ ...state, sleeps: state.sleeps.filter((sleep) => sleep.id !== id) })
+  },
+
+  addMeasure(input: Omit<MeasureEntry, 'id' | 'createdAt'>): void {
+    const measure: MeasureEntry = { ...input, id: uid(), createdAt: Date.now() }
+    commit({ ...state, measures: [...state.measures, measure] })
+  },
+
+  updateMeasure(id: string, patch: Partial<MeasureEntry>): void {
+    commit({
+      ...state,
+      measures: state.measures.map((measure) =>
+        measure.id === id ? { ...measure, ...patch } : measure,
+      ),
+    })
+  },
+
+  deleteMeasure(id: string): void {
+    commit({ ...state, measures: state.measures.filter((measure) => measure.id !== id) })
   },
 
   setTheme(theme: Theme): void {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { actions, useApp } from '../store'
 import { addDays, formatDayShort, humanDay, todayISO } from '../lib/date'
 import { bmi, bmiLabel, fmtDecimal, fmtInt, pluralRu } from '../lib/calc'
@@ -8,9 +8,9 @@ import { Sheet } from '../components/Sheet'
 import { DecimalInput, EmptyState } from '../components/Controls'
 import { Icon } from '../components/Icon'
 
-export function WeightScreen() {
+/** Вкладка «Вес» внутри экрана «Тело». */
+export function WeightSection() {
   const state = useApp()
-  const [adding, setAdding] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
 
   const sorted = useMemo(
@@ -36,14 +36,7 @@ export function WeightScreen() {
       : false
 
   return (
-    <div className="screen">
-      <header className="screen-head screen-head--title">
-        <h1 className="screen-title">Вес</h1>
-        <button type="button" className="link-btn link-btn--strong" onClick={() => setAdding(true)}>
-          Добавить
-        </button>
-      </header>
-
+    <>
       <section className="card card-hero">
         <div className="hero-label">Сейчас</div>
         <div className="hero-value">
@@ -125,11 +118,11 @@ export function WeightScreen() {
         )}
       </section>
 
-      <WeightSheet open={adding} onClose={() => setAdding(false)} />
       <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
-    </div>
+    </>
   )
 }
+
 function Delta({ label, value }: { label: string; value: number | null }) {
   if (value === null) {
     return (
@@ -151,18 +144,12 @@ function Delta({ label, value }: { label: string; value: number | null }) {
   )
 }
 
-function WeightSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function WeightSheet({ onClose }: { onClose: () => void }) {
   const state = useApp()
-  const last = state.weights.length > 0 ? state.weights[state.weights.length - 1].kg : state.profile.weightKg
+  const last =
+    state.weights.length > 0 ? state.weights[state.weights.length - 1].kg : state.profile.weightKg
   const [value, setValue] = useState<number | null>(last)
   const [when, setWhen] = useState<'today' | 'yesterday'>('today')
-
-  useEffect(() => {
-    if (open) {
-      setValue(last)
-      setWhen('today')
-    }
-  }, [open, last])
 
   const save = () => {
     if (value === null || value <= 0) return
@@ -172,7 +159,7 @@ function WeightSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Sheet
-      open={open}
+      open
       title="Новый вес"
       variant="bottom"
       onClose={onClose}

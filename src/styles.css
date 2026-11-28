@@ -17,6 +17,9 @@
   --c: #32ade6;
   --sleep: #5e5ce6;
   --sleep-soft: rgba(94, 92, 230, 0.13);
+  --body-1: #7b79f0;
+  --body-2: #6b8ef2;
+  --body-3: #57c4f2;
   --radius: 20px;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px rgba(16, 24, 40, 0.05);
   --tabbar-h: 54px;
@@ -40,6 +43,9 @@
   --danger: #ff453a;
   --sleep: #8a88f7;
   --sleep-soft: rgba(138, 136, 247, 0.18);
+  --body-1: #8f8dfa;
+  --body-2: #7ea2fa;
+  --body-3: #66cdf8;
   --shadow: none;
   color-scheme: dark;
 }
@@ -1562,6 +1568,139 @@ input[type='search']::-webkit-search-decoration {
 
 .legend-dot.legend-dot--sleep {
   background: var(--sleep);
+}
+
+/* ---------- Тело и обхваты ---------- */
+.body-card {
+  padding: 16px 16px 14px;
+}
+
+.body-figure {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 0;
+}
+
+.body-svg {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+}
+
+.body-silhouette {
+  opacity: 0.26;
+}
+
+[data-theme='dark'] .body-silhouette {
+  opacity: 0.34;
+}
+
+.body-label {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  fill: var(--text-3);
+}
+
+.body-value {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.body-value.is-empty {
+  fill: var(--text-3);
+  font-weight: 600;
+}
+
+.body-unit {
+  font-size: 6.8px;
+  font-weight: 600;
+  fill: var(--text-3);
+}
+
+.body-leader {
+  stroke: var(--text-3);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.6 1.6;
+}
+
+.body-dot {
+  fill: var(--text-3);
+}
+
+.measure-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.delta-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--card-2);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.delta-chip strong {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.measure-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 0;
+  border-top: 1px solid var(--sep);
+}
+
+.measure-list .measure-row:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.measure-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.measure-row-date {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.measure-row-values {
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.measure-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 /* ---------- Графики ---------- */

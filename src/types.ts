@@ -92,6 +92,20 @@ export interface SleepEntry {
   createdAt: number
 }
 
+/** Обхваты тела: замер за конкретный день. */
+export type MeasureKey = 'chest' | 'waist' | 'hips' | 'biceps'
+
+export interface MeasureEntry {
+  id: string
+  date: string
+  /** сантиметры; null — в этот день не мерили */
+  chest: number | null
+  waist: number | null
+  hips: number | null
+  biceps: number | null
+  createdAt: number
+}
+
 export interface Settings {
   theme: Theme
 }
@@ -105,6 +119,7 @@ export interface AppState {
   entries: Entry[]
   weights: WeightEntry[]
   sleeps: SleepEntry[]
+  measures: MeasureEntry[]
   settings: Settings
 }
 

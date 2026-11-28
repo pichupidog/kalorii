@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 export type IconName =
   | 'today'
   | 'weight'
+  | 'body'
   | 'stats'
   | 'foods'
   | 'settings'
@@ -45,6 +46,12 @@ const shapes: Record<IconName, ReactNode> = {
     </>
   ),
   stats: <path d="M5 20v-7M12 20V5M19 20v-4" />,
+  body: (
+    <>
+      <circle cx="12" cy="4.9" r="2.3" />
+      <path d="M7.6 20v-5.1c0-2.7 1.9-4.4 4.4-4.4s4.4 1.7 4.4 4.4V20" />
+    </>
+  ),
   foods: (
     <>
       <path d="M12 8.2c-3.6 0-6.2 2.7-6.2 6.4 0 3.9 2.9 6.6 6.2 6.6s6.2-2.7 6.2-6.6c0-3.7-2.6-6.4-6.2-6.4Z" />
