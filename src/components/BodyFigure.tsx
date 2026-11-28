@@ -50,12 +50,12 @@ export function BodyFigure({ values }: BodyFigureProps) {
             {filled('chest') ? <tspan className="body-unit">{' см'}</tspan> : null}
           </text>
 
-          <text x={CX} y="160" textAnchor="middle" className="body-label">
+          <text x={CX} y="172" textAnchor="middle" className="body-label">
             ТАЛИЯ
           </text>
           <text
             x={CX}
-            y="178"
+            y="190"
             textAnchor="middle"
             className={filled('waist') ? 'body-value' : 'body-value is-empty'}
           >
@@ -63,13 +63,16 @@ export function BodyFigure({ values }: BodyFigureProps) {
             {filled('waist') ? <tspan className="body-unit">{' см'}</tspan> : null}
           </text>
 
-          <text x={CX} y="200" textAnchor="middle" className="body-label">
+          <line x1="225" y1="254" x2="203" y2="254" className="body-leader" />
+          <circle cx="201" cy="254" r="1.7" className="body-dot" />
+
+          <text x="228" y="242" textAnchor="start" className="body-label">
             БЁДРА
           </text>
           <text
-            x={CX}
-            y="218"
-            textAnchor="middle"
+            x="228"
+            y="268"
+            textAnchor="start"
             className={filled('hips') ? 'body-value' : 'body-value is-empty'}
           >
             {amount('hips')}
