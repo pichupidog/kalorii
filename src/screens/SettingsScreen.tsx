@@ -8,7 +8,20 @@ import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { ProductLibrarySheet } from './ProductLibrary'
 
-const APP_VERSION = '1.0.0'
+const APP_VERSION = '1.1.0'
+
+function buildStamp(): string {
+  try {
+    return new Intl.DateTimeFormat('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(__BUILD_ID__))
+  } catch {
+    return '—'
+  }
+}
 
 export function SettingsScreen() {
   const state = useApp()
@@ -212,7 +225,9 @@ export function SettingsScreen() {
           Личный дневник еды и веса. Все данные хранятся только на этом устройстве, без
           аккаунтов и облака. Раз в месяц делайте экспорт — это ваша страховка.
         </p>
-        <div className="about-meta">Версия {APP_VERSION} · PWA · работает офлайн</div>
+        <div className="about-meta">
+          Версия {APP_VERSION} · сборка {buildStamp()} · PWA · работает офлайн
+        </div>
       </section>
 
       <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />

@@ -1,5 +1,5 @@
 /* Service worker: офлайн-режим и мгновенный запуск с домашнего экрана. */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const CACHE = `calorie-app-${VERSION}`
 
 const SHELL = [
@@ -48,12 +48,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // Навигация: сначала сеть (чтобы подхватывать обновления), иначе кэш.
+  // Навигация: всегда идём в сеть мимо HTTP-кеша, чтобы подхватывать новые
+  // версии сразу после выкладки. Офлайн — отдаём сохранённую копию.
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
         try {
-          const fresh = await fetch(request)
+          let fresh
+          try {
+            fresh = await fetch(request, { cache: 'no-store' })
+          } catch {
+            fresh = await fetch(request)
+          }
           const cache = await caches.open(CACHE)
           cache.put('./index.html', fresh.clone())
           return fresh

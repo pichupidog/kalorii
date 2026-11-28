@@ -14,8 +14,12 @@ if (container) {
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((error) => {
-      console.warn('Service worker не зарегистрирован', error)
-    })
+    navigator.serviceWorker
+      // updateViaCache: 'none' — сам service worker всегда проверяется по сети,
+      // иначе кеш GitHub Pages может держать старую версию до 10 минут.
+      .register('./sw.js', { updateViaCache: 'none' })
+      .catch((error) => {
+        console.warn('Service worker не зарегистрирован', error)
+      })
   })
 }
