@@ -5,3 +5,5 @@ dist/
 shots/
 *.log
 .DS_Store
+.deploy/
+kalorii-pwa.zip
