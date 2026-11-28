@@ -1,0 +1,90 @@
+export type Sex = 'male' | 'female'
+export type Activity = 'sedentary' | 'light' | 'moderate' | 'high' | 'athlete'
+export type Goal = 'lose' | 'maintain' | 'gain'
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export type Theme = 'system' | 'light' | 'dark'
+
+export interface Profile {
+  name: string
+  sex: Sex
+  age: number
+  heightCm: number
+  weightKg: number
+  activity: Activity
+  goal: Goal
+  targetWeightKg: number | null
+}
+
+export interface Targets {
+  kcal: number
+  protein: number
+  fat: number
+  carbs: number
+  /** true — значения заданы вручную и не пересчитываются при смене профиля */
+  manual: boolean
+}
+
+export type FoodGroup =
+  | 'meat'
+  | 'dairy'
+  | 'grain'
+  | 'veg'
+  | 'fruit'
+  | 'drink'
+  | 'sweet'
+  | 'dish'
+  | 'fat'
+  | 'nuts'
+  | 'custom'
+
+/** Продукт: пищевая ценность на 100 г (или 100 мл). */
+export interface Food {
+  id: string
+  name: string
+  kcal: number
+  protein: number
+  fat: number
+  carbs: number
+  group: FoodGroup
+  /** создан пользователем — можно редактировать и удалять */
+  custom: boolean
+}
+
+export interface Entry {
+  id: string
+  date: string
+  meal: Meal
+  name: string
+  /** граммы порции; null — если калории введены вручную */
+  grams: number | null
+  kcal: number
+  protein: number
+  fat: number
+  carbs: number
+  foodId: string | null
+  createdAt: number
+}
+
+export interface WeightEntry {
+  id: string
+  date: string
+  kg: number
+  createdAt: number
+}
+
+export interface Settings {
+  theme: Theme
+}
+
+export interface AppState {
+  version: 1
+  onboarded: boolean
+  profile: Profile
+  targets: Targets
+  foods: Food[]
+  entries: Entry[]
+  weights: WeightEntry[]
+  settings: Settings
+}
+
+export type TabId = 'today' | 'weight' | 'stats' | 'foods' | 'settings'
