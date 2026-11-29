@@ -15,6 +15,8 @@ import {
 import { Ring } from '../components/Ring'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
+import { Segmented } from '../components/Controls'
+import { FastingStatsView } from './FastingStatsView'
 
 /** Компактная карточка на экране «Сегодня». */
 export function FastingCard({ onOpen }: { onOpen: () => void }) {
@@ -74,6 +76,7 @@ export function FastingCard({ onOpen }: { onOpen: () => void }) {
 export function FastingScreen({ onClose }: { onClose: () => void }) {
   const state = useApp()
   const [now, setNow] = useState(() => new Date())
+  const [tab, setTab] = useState<'timer' | 'stats'>('timer')
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
@@ -113,6 +116,23 @@ export function FastingScreen({ onClose }: { onClose: () => void }) {
       }
     >
       <div className="stack">
+        <Segmented
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: 'timer', label: 'Таймер' },
+            { id: 'stats', label: 'Статистика' },
+          ]}
+          ariaLabel="Раздел голодания"
+        />
+
+        {tab === 'stats' ? (
+          <FastingStatsView
+            sessions={state.fastingSessions}
+            goalMinutes={protocol.fastHours * 60}
+          />
+        ) : (
+          <>
         <section className={`card fasting-hero tone-${current.mode}`}>
           <div className="fasting-ring">
             <Ring value={current.progress} max={1} size={232} stroke={14}>
@@ -379,6 +399,8 @@ export function FastingScreen({ onClose }: { onClose: () => void }) {
           Источники: обзор клинических исследований интервального голодания (PMC) и материалы
           Zoe о 16:8 и 5:2. Приложение не заменяет консультацию врача.
         </p>
+          </>
+        )}
       </div>
     </Sheet>
   )

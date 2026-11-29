@@ -16,7 +16,7 @@ import {
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { EmptyState, Field, TextInput } from '../components/Controls'
-import { SleepBars } from '../components/Charts'
+import { DurationBars } from '../components/Charts'
 
 export function SleepScreen() {
   const state = useApp()
@@ -80,7 +80,7 @@ export function SleepScreen() {
               14 ночей · в среднем {formatSleepDuration(summary.avgMinutes)}
             </span>
           </div>
-          <SleepBars days={series} goalMinutes={SLEEP_GOAL_MINUTES} />
+          <DurationBars days={series} goalMinutes={SLEEP_GOAL_MINUTES} />
           <div className="chart-legend">
             <span className="legend-item">
               <span className="legend-dot legend-dot--sleep" /> сон

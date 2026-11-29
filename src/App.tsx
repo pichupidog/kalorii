@@ -11,6 +11,7 @@ import { StatsScreen } from './screens/StatsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { AddFoodSheet } from './screens/AddFoodSheet'
 import { useReminderScheduler } from './lib/notifications'
+import { useFastingTracker } from './lib/fastingTracker'
 
 export function App() {
   const state = useApp()
@@ -38,6 +39,7 @@ export function App() {
   }, [tab, state.onboarded])
 
   useReminderScheduler(state.settings.notifications, state.onboarded)
+  useFastingTracker(state.onboarded)
 
   if (!state.onboarded) {
     return (

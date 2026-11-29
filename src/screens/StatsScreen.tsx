@@ -8,7 +8,7 @@ import {
   formatSleepDuration,
   sleepSummary,
 } from '../lib/sleep'
-import { KcalBars, SleepBars } from '../components/Charts'
+import { KcalBars, DurationBars } from '../components/Charts'
 import { EmptyState, Segmented } from '../components/Controls'
 
 export function StatsScreen() {
@@ -199,7 +199,7 @@ export function StatsScreen() {
               </div>
             </div>
 
-            <SleepBars days={sleep.nights} goalMinutes={SLEEP_GOAL_MINUTES} height={120} />
+            <DurationBars days={sleep.nights} goalMinutes={SLEEP_GOAL_MINUTES} height={120} />
 
             <div className="chart-legend">
               <span className="legend-item">

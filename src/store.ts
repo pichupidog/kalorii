@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type {
   AppState,
   Entry,
+  FastingProtocolId,
+  FastingSession,
   FastingSettings,
   Food,
   MeasureEntry,
@@ -19,6 +21,7 @@ import { SEED_FOODS } from './lib/foods'
 import { autoTargets } from './lib/calc'
 import { todayISO } from './lib/date'
 import { calcSleepMinutes } from './lib/sleep'
+import { fastingProtocol } from './lib/fasting'
 
 const STORAGE_KEY = 'calorie-app.v1'
 
@@ -47,10 +50,12 @@ export const DEFAULT_REMINDERS: Record<ReminderId, ReminderConfig> = {
   measures: { enabled: true, time: '10:00', weekday: 0 },
 }
 
-export const DEFAULT_FREE_FASTING: FastingSettings = {
+export const DEFAULT_FASTING: FastingSettings = {
   enabled: false,
   protocol: '16:8',
   windowStart: '12:00',
+  activeStart: null,
+  activeProtocol: null,
 }
 
 function cloneReminders(): Record<ReminderId, ReminderConfig> {
@@ -65,7 +70,7 @@ function defaultSettings(): AppState['settings'] {
   return {
     theme: 'system',
     notifications: { enabled: true, reminders: cloneReminders() },
-    fasting: { ...DEFAULT_FREE_FASTING },
+    fasting: { ...DEFAULT_FASTING },
   }
 }
 
@@ -80,6 +85,7 @@ function emptyState(): AppState {
     weights: [],
     sleeps: [],
     measures: [],
+    fastingSessions: [],
     settings: defaultSettings(),
   }
 }
@@ -186,6 +192,23 @@ function normalizeMeasure(raw: unknown): MeasureEntry | null {
   }
 }
 
+function normalizeFastingSession(raw: unknown): FastingSession | null {
+  if (!raw || typeof raw !== 'object') return null
+  const s = raw as Record<string, unknown>
+  if (!isNum(s.startedAt) || !isNum(s.endedAt) || s.endedAt <= s.startedAt) return null
+  const protocols: FastingProtocolId[] = ['14:10', '16:8', '18:6', '20:4', '23:1']
+  const protocolRaw = str(s.protocol, '16:8') as FastingProtocolId
+  const derived = Math.round((s.endedAt - s.startedAt) / 60000)
+  return {
+    id: str(s.id) || uid(),
+    startedAt: s.startedAt,
+    endedAt: s.endedAt,
+    plannedMinutes: Math.max(60, Math.round(num(s.plannedMinutes, 16 * 60))),
+    actualMinutes: Math.min(48 * 60, Math.max(1, Math.round(num(s.actualMinutes, derived)))),
+    protocol: protocols.includes(protocolRaw) ? protocolRaw : '16:8',
+  }
+}
+
 function normalize(raw: unknown): AppState {
   const base = emptyState()
   if (!raw || typeof raw !== 'object') return base
@@ -267,13 +290,21 @@ function normalize(raw: unknown): AppState {
   const fastingRaw = (settingsRaw.fasting ?? {}) as Record<string, unknown>
   const protocols: FastingSettings['protocol'][] = ['14:10', '16:8', '18:6', '20:4', '23:1']
   const protocolRaw = str(fastingRaw.protocol, '16:8') as FastingSettings['protocol']
+  const activeProtocolRaw = str(fastingRaw.activeProtocol, '') as FastingSettings['protocol']
   const fasting: FastingSettings = {
     enabled: fastingRaw.enabled === true,
     protocol: protocols.includes(protocolRaw) ? protocolRaw : '16:8',
     windowStart: /^\d{2}:\d{2}$/.test(str(fastingRaw.windowStart))
       ? str(fastingRaw.windowStart)
       : '12:00',
+    activeStart: isNum(fastingRaw.activeStart) ? fastingRaw.activeStart : null,
+    activeProtocol: protocols.includes(activeProtocolRaw) ? activeProtocolRaw : null,
   }
+
+  const fastingSessions: FastingSession[] = Array.isArray(r.fastingSessions)
+    ? (r.fastingSessions.map(normalizeFastingSession).filter(Boolean) as FastingSession[])
+    : []
+  fastingSessions.sort((a, b) => a.endedAt - b.endedAt)
 
   return {
     version: 1,
@@ -285,6 +316,7 @@ function normalize(raw: unknown): AppState {
     weights,
     sleeps,
     measures,
+    fastingSessions,
     settings: {
       theme: ['system', 'light', 'dark'].includes(themeRaw) ? themeRaw : 'system',
       notifications,
@@ -503,9 +535,58 @@ export const actions = {
   },
 
   setFasting(patch: Partial<FastingSettings>): void {
+    const next = { ...state.settings.fasting, ...patch }
+    // выключили — текущий цикл не засчитываем
+    if (patch.enabled === false) {
+      next.activeStart = null
+      next.activeProtocol = null
+    }
     commit({
       ...state,
-      settings: { ...state.settings, fasting: { ...state.settings.fasting, ...patch } },
+      settings: { ...state.settings, fasting: next },
+    })
+  },
+
+  startFastingCycle(startedAt: number, protocol: FastingProtocolId): void {
+    commit({
+      ...state,
+      settings: {
+        ...state.settings,
+        fasting: { ...state.settings.fasting, activeStart: startedAt, activeProtocol: protocol },
+      },
+    })
+  },
+
+  completeFastingCycle(endedAt: number): void {
+    const fasting = state.settings.fasting
+    if (!fasting.activeStart || !fasting.activeProtocol) return
+    const protocol = fastingProtocol(fasting.activeProtocol)
+    const session: FastingSession = {
+      id: uid(),
+      startedAt: fasting.activeStart,
+      endedAt,
+      plannedMinutes: protocol.fastHours * 60,
+      actualMinutes: Math.max(1, Math.round((endedAt - fasting.activeStart) / 60_000)),
+      protocol: fasting.activeProtocol,
+    }
+    commit({
+      ...state,
+      fastingSessions: [...state.fastingSessions, session].slice(-400),
+      settings: {
+        ...state.settings,
+        fasting: { ...fasting, activeStart: null, activeProtocol: null },
+      },
+    })
+  },
+
+  clearFastingCycle(): void {
+    if (!state.settings.fasting.activeStart) return
+    commit({
+      ...state,
+      settings: {
+        ...state.settings,
+        fasting: { ...state.settings.fasting, activeStart: null, activeProtocol: null },
+      },
     })
   },
 

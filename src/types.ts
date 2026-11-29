@@ -129,11 +129,25 @@ export interface NotificationSettings {
 
 export type FastingProtocolId = '14:10' | '16:8' | '18:6' | '20:4' | '23:1'
 
+/** Завершённый цикл голодания: от закрытия окна до его следующего открытия. */
+export interface FastingSession {
+  id: string
+  startedAt: number
+  endedAt: number
+  plannedMinutes: number
+  actualMinutes: number
+  protocol: FastingProtocolId
+}
+
 export interface FastingSettings {
   enabled: boolean
   protocol: FastingProtocolId
   /** начало окна еды, HH:MM */
   windowStart: string
+  /** когда началось текущее голодание (ms), null — цикл не идёт */
+  activeStart: number | null
+  /** протокол, с которым начат текущий цикл */
+  activeProtocol: FastingProtocolId | null
 }
 
 export interface AppState {
@@ -146,6 +160,7 @@ export interface AppState {
   weights: WeightEntry[]
   sleeps: SleepEntry[]
   measures: MeasureEntry[]
+  fastingSessions: FastingSession[]
   settings: Settings
 }
 

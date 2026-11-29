@@ -1,4 +1,5 @@
-import type { FastingProtocolId, Settings } from '../types'
+import type { FastingProtocolId, FastingSession, Settings } from '../types'
+import { addDays, daysBetween, toISODate, todayISO } from './date'
 
 export interface FastingProtocol {
   id: FastingProtocolId
@@ -224,3 +225,87 @@ export function fastingSegments(state: FastingState): { from: number; to: number
 
 /** Сколько раз за последние 7 дней окно еды было соблюдено — грубая оценка по записям. */
 export const WEEKDAY_LABELS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+
+export interface FastingDay {
+  date: string
+  minutes: number
+  logged: boolean
+}
+
+export interface FastingStats {
+  total: number
+  last30: number
+  avgMinutes: number
+  longestMinutes: number
+  avgPercent: number
+  streak: number
+  bestStreak: number
+  days: FastingDay[]
+  recent: FastingSession[]
+}
+
+/** Статистика по завершённым циклам голодания. */
+export function computeFastingStats(
+  sessions: FastingSession[],
+  windowDays = 14,
+  now: Date = new Date(),
+): FastingStats {
+  const sorted = [...sessions].sort((a, b) => b.endedAt - a.endedAt)
+  const byDate = new Map<string, number>()
+  for (const session of sessions) {
+    const date = toISODate(new Date(session.endedAt))
+    byDate.set(date, (byDate.get(date) ?? 0) + session.actualMinutes)
+  }
+
+  const today = todayISO()
+  const from = addDays(today, -(windowDays - 1))
+  const days: FastingDay[] = []
+  for (let index = 0; index < windowDays; index += 1) {
+    const date = addDays(from, index)
+    const minutes = byDate.get(date) ?? 0
+    days.push({ date, minutes, logged: minutes > 0 })
+  }
+
+  const last30 = sessions.filter((session) => session.endedAt >= now.getTime() - 30 * 86_400_000).length
+  const avgMinutes = sessions.length
+    ? Math.round(sessions.reduce((sum, session) => sum + session.actualMinutes, 0) / sessions.length)
+    : 0
+  const longestMinutes = sessions.reduce((max, session) => Math.max(max, session.actualMinutes), 0)
+  const avgPercent = sessions.length
+    ? Math.round(
+        sessions.reduce(
+          (sum, session) => sum + (session.actualMinutes / Math.max(1, session.plannedMinutes)) * 100,
+          0,
+        ) / sessions.length,
+      )
+    : 0
+
+  let streak = 0
+  let cursor = byDate.has(today) ? today : addDays(today, -1)
+  while (byDate.has(cursor)) {
+    streak += 1
+    cursor = addDays(cursor, -1)
+  }
+
+  const dates = [...byDate.keys()].sort()
+  let bestStreak = 0
+  let run = 0
+  let previous: string | null = null
+  for (const date of dates) {
+    run = previous && daysBetween(previous, date) === 1 ? run + 1 : 1
+    bestStreak = Math.max(bestStreak, run)
+    previous = date
+  }
+
+  return {
+    total: sessions.length,
+    last30,
+    avgMinutes,
+    longestMinutes,
+    avgPercent,
+    streak,
+    bestStreak,
+    days,
+    recent: sorted.slice(0, 8),
+  }
+}

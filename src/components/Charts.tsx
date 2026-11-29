@@ -195,8 +195,8 @@ interface SleepBarsProps {
   height?: number
 }
 
-/** Столбики длительности сна по дням с линией цели. */
-export function SleepBars({ days, goalMinutes = 480, height = 140 }: SleepBarsProps) {
+/** Столбики длительности по дням с линией цели (сон, голодание). */
+export function DurationBars({ days, goalMinutes = 480, height = 140 }: SleepBarsProps) {
   const padTop = 10
   const padBottom = 8
   const gap = 3
