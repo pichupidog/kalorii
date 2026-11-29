@@ -1,0 +1,11 @@
+{
+  "name": "kalorii-push",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Push-сервер напоминаний для приложения «Калории»",
+  "main": "push-server.mjs",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

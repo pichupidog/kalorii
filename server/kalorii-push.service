@@ -1,0 +1,14 @@
+[Unit]
+Description=Kalorii push server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/push
+ExecStart=/opt/node/bin/node /opt/push/push-server.mjs
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -12,6 +12,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { AddFoodSheet } from './screens/AddFoodSheet'
 import { useReminderScheduler } from './lib/notifications'
 import { useFastingTracker } from './lib/fastingTracker'
+import { syncPush } from './lib/push'
 
 export function App() {
   const state = useApp()
@@ -40,6 +41,15 @@ export function App() {
 
   useReminderScheduler(state.settings.notifications, state.onboarded)
   useFastingTracker(state.onboarded)
+
+  // держим расписание на сервере в актуальном состоянии
+  useEffect(() => {
+    if (!state.onboarded) return
+    const timer = window.setTimeout(() => {
+      void syncPush(state.settings.notifications)
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [state.settings.notifications, state.onboarded])
 
   if (!state.onboarded) {
     return (

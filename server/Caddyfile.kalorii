@@ -1,0 +1,6 @@
+# Блок для /etc/caddy/Caddyfile — reverse proxy на push-сервер.
+# Caddy сам получит сертификат Let's Encrypt для этого имени.
+
+194.41.112.53.sslip.io {
+	reverse_proxy 127.0.0.1:8099
+}

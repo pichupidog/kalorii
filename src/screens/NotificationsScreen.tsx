@@ -12,6 +12,12 @@ import {
   type PermissionState,
 } from '../lib/notifications'
 import { downloadRemindersCalendar } from '../lib/calendar'
+import {
+  isPushSubscribed,
+  sendTestPush,
+  subscribePush,
+  unsubscribePush,
+} from '../lib/push'
 import { WEEKDAY_LABELS } from '../lib/fasting'
 import { Sheet } from '../components/Sheet'
 import { Switch } from '../components/Controls'
@@ -40,6 +46,7 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [swReady, setSwReady] = useState<boolean | null>(null)
+  const [pushOn, setPushOn] = useState(() => isPushSubscribed())
 
   useEffect(() => {
     let alive = true
@@ -103,6 +110,33 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
 
   const enabledCount = REMINDERS.filter((item) => settings.reminders[item.id].enabled).length
 
+  const enablePush = async () => {
+    setBusy(true)
+    const result = await subscribePush(settings)
+    setBusy(false)
+    if (result.ok) {
+      setPushOn(true)
+      setStatus('Пуши подключены — проверьте кнопкой «Тест»')
+    } else {
+      setStatus(`Не удалось: ${result.reason ?? 'неизвестная ошибка'}`)
+    }
+  }
+
+  const disablePush = async () => {
+    setBusy(true)
+    await unsubscribePush()
+    setBusy(false)
+    setPushOn(false)
+    setStatus('Пуши отключены')
+  }
+
+  const testPush = async () => {
+    setBusy(true)
+    const result = await sendTestPush()
+    setBusy(false)
+    setStatus(result.ok ? 'Тестовый пуш отправлен' : `Не отправлен: ${result.reason ?? 'ошибка'}`)
+  }
+
   return (
     <Sheet
       open
@@ -148,6 +182,45 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
                   ? 'Браузер уже запретил уведомления. На iPhone: Настройки → Уведомления → Калории → «Допускать уведомления».'
                   : 'Без разрешения напоминания не покажутся — сам список и время можно настроить уже сейчас.'}
               </p>
+            </>
+          )}
+        </section>
+
+        <section className="card">
+          <div className="card-head">
+            <h2 className="card-title">Пуши на телефон</h2>
+            <span className="pill">{pushOn ? 'подключено' : 'выключено'}</span>
+          </div>
+
+          {pushOn ? (
+            <>
+              <p className="form-note">
+                Сервер отправляет напоминания при закрытом приложении. Время берётся из списка ниже
+                и обновляется автоматически.
+              </p>
+              <div className="form-actions">
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={testPush}>
+                  Тест
+                </button>
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={disablePush}>
+                  Отключить
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="form-note">
+                Приходит даже с закрытым приложением — на Android и на iPhone (если приложение
+                добавлено на экран «Домой»). Нужен интернет у телефона.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                disabled={busy}
+                onClick={enablePush}
+              >
+                {busy ? 'Подключаем…' : 'Включить пуши'}
+              </button>
             </>
           )}
         </section>
