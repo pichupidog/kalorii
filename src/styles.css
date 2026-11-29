@@ -1821,6 +1821,28 @@ input[type='search']::-webkit-search-decoration {
   margin-top: 6px;
 }
 
+.diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.diag-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.diag-row strong {
+  color: var(--text);
+  font-weight: 650;
+  text-align: right;
+}
+
 .time-input--compact {
   width: 108px;
   height: 36px;

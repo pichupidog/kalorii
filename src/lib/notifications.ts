@@ -87,6 +87,21 @@ export async function ensurePermission(): Promise<PermissionState> {
   return state
 }
 
+export interface SendOutcome {
+  ok: boolean
+  reason?: string
+}
+
+/** Приложение открыто с домашнего экрана (а не во вкладке Safari). */
+export function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false
+  const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean }
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    navigatorWithStandalone.standalone === true
+  )
+}
+
 /**
  * Показывает уведомление. На iOS работает только через service worker —
  * конструктор Notification там не поддерживается.
@@ -95,9 +110,13 @@ export async function showReminder(
   meta: ReminderMeta,
   time: string,
   bodyOverride?: string,
-): Promise<SendResult> {
-  if (!notificationsSupported()) return 'unsupported'
-  if (Notification.permission !== 'granted') return 'denied'
+): Promise<SendOutcome> {
+  if (!notificationsSupported()) {
+    return { ok: false, reason: 'Браузер не поддерживает уведомления' }
+  }
+  if (Notification.permission !== 'granted') {
+    return { ok: false, reason: `Разрешение не выдано (${Notification.permission})` }
+  }
 
   const options: NotificationOptions = {
     body: bodyOverride ?? `${time} · ${meta.body}`,
@@ -107,16 +126,36 @@ export async function showReminder(
     data: { id: meta.id },
   }
 
+  let registration: ServiceWorkerRegistration | undefined
   try {
-    const registration = await navigator.serviceWorker.getRegistration()
-    if (registration) {
-      await registration.showNotification(meta.label, options)
-      return 'ok'
-    }
-    new Notification(meta.label, options)
-    return 'ok'
+    registration = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 4000)),
+    ])
   } catch {
-    return 'error'
+    registration = undefined
+  }
+
+  if (registration?.active) {
+    try {
+      await registration.showNotification(meta.label, options)
+      return { ok: true }
+    } catch (error) {
+      return {
+        ok: false,
+        reason: error instanceof Error ? error.message : 'service worker не смог показать уведомление',
+      }
+    }
+  }
+
+  try {
+    new Notification(meta.label, options)
+    return { ok: true }
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : 'Notification не поддерживается',
+    }
   }
 }
 

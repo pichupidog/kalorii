@@ -5,10 +5,13 @@ import {
   REMINDERS,
   currentPermission,
   ensurePermission,
+  isStandalone,
+  notificationsSupported,
   requestPermission,
   showReminder,
   type PermissionState,
 } from '../lib/notifications'
+import { downloadRemindersCalendar } from '../lib/calendar'
 import { WEEKDAY_LABELS } from '../lib/fasting'
 import { Sheet } from '../components/Sheet'
 import { Switch } from '../components/Controls'
@@ -36,6 +39,22 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
   const [permission, setPermission] = useState<PermissionState>(() => currentPermission())
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [swReady, setSwReady] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    navigator.serviceWorker
+      ?.getRegistration()
+      .then((registration) => {
+        if (alive) setSwReady(Boolean(registration?.active))
+      })
+      .catch(() => {
+        if (alive) setSwReady(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!status) return
@@ -76,11 +95,9 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
     )
     setBusy(false)
     setStatus(
-      result === 'ok'
+      result.ok
         ? `Проверка: «${meta.label}» отправлено`
-        : result === 'denied'
-          ? 'Уведомления запрещены в настройках'
-          : 'Не удалось показать уведомление',
+        : `Не удалось показать: ${result.reason ?? 'неизвестная ошибка'}`,
     )
   }
 
@@ -226,10 +243,62 @@ export function NotificationsScreen({ onClose }: { onClose: () => void }) {
           </p>
         </section>
 
+        <section className="card">
+          <div className="card-head">
+            <h2 className="card-title">Диагностика</h2>
+            <span className="card-caption">почему может не работать</span>
+          </div>
+          <div className="diag-list">
+            <div className="diag-row">
+              <span>Поддержка уведомлений</span>
+              <strong>{notificationsSupported() ? 'есть' : 'нет'}</strong>
+            </div>
+            <div className="diag-row">
+              <span>Разрешение</span>
+              <strong>{permissionLabel(permission)}</strong>
+            </div>
+            <div className="diag-row">
+              <span>Открыто с домашнего экрана</span>
+              <strong>{isStandalone() ? 'да' : 'нет'}</strong>
+            </div>
+            <div className="diag-row">
+              <span>Service worker</span>
+              <strong>{swReady === null ? 'проверяем…' : swReady ? 'активен' : 'нет'}</strong>
+            </div>
+          </div>
+          <p className="form-note">
+            На iPhone уведомления из приложения приходят только у версии с домашнего экрана
+            (iOS 16.4+) и только пока приложение открыто или недавно было открыто.
+          </p>
+        </section>
+
+        <section className="card">
+          <div className="card-head">
+            <h2 className="card-title">Напоминания в Календаре</h2>
+            <span className="card-caption">работают вне приложения</span>
+          </div>
+          <p className="form-note">
+            Это способ получать напоминания, когда приложение закрыто: скачайте файл и откройте
+            его на iPhone — события добавятся в «Календарь» и будут приходить системными
+            уведомлениями. Время и дни берутся из настроек выше.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            onClick={() => downloadRemindersCalendar(settings)}
+          >
+            Скачать напоминания (.ics)
+          </button>
+          <p className="form-note">
+            Если поменяете время — скачайте файл заново. Старые события в календаре нужно будет
+            удалить вручную.
+          </p>
+        </section>
+
         <p className="form-note">
-          На iPhone уведомления работают у приложения, добавленного на экран «Домой» (iOS 16.4+).
-          Пока приложение полностью закрыто, iOS не будит веб-приложения без сервера пушей —
-          поэтому напоминания срабатывают, когда приложение открыто или недавно было открыто.
+          Уведомления внутри приложения — это лишь подсказка на экране. Полноценные «пуш»
+          при закрытом приложении в веб-приложении невозможны без сервера, поэтому для
+          надёжных напоминаний используйте календарь.
         </p>
       </div>
     </Sheet>
