@@ -108,6 +108,32 @@ export interface MeasureEntry {
 
 export interface Settings {
   theme: Theme
+  notifications: NotificationSettings
+  fasting: FastingSettings
+}
+
+export type ReminderId = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'weight' | 'measures'
+
+export interface ReminderConfig {
+  enabled: boolean
+  /** время в формате HH:MM */
+  time: string
+  /** 0–6, используется только для недельного напоминания */
+  weekday: number
+}
+
+export interface NotificationSettings {
+  enabled: boolean
+  reminders: Record<ReminderId, ReminderConfig>
+}
+
+export type FastingProtocolId = '14:10' | '16:8' | '18:6' | '20:4' | '23:1'
+
+export interface FastingSettings {
+  enabled: boolean
+  protocol: FastingProtocolId
+  /** начало окна еды, HH:MM */
+  windowStart: string
 }
 
 export interface AppState {

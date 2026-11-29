@@ -7,3 +7,7 @@ shots/
 .DS_Store
 .deploy/
 kalorii-pwa.zip
+
+# посторонние проекты в рабочей папке
+roblox/
+roblox-studio-mcp/

@@ -1707,6 +1707,479 @@ input[type='search']::-webkit-search-decoration {
   gap: 12px;
 }
 
+/* ---------- Переключатель ---------- */
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 48px;
+  height: 28px;
+  flex: none;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--track);
+  transition: background 0.2s ease;
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--accent);
+}
+
+.switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+
+.stack > .card {
+  margin-bottom: 0;
+}
+
+/* ---------- Напоминания ---------- */
+.reminder-master {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--sep);
+}
+
+.reminder-row:first-child {
+  border-top: none;
+}
+
+.reminders.is-disabled {
+  opacity: 0.55;
+}
+
+.reminder-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--card-2);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  flex: none;
+}
+
+.reminder-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.reminder-title {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.reminder-row.is-off .reminder-title {
+  color: var(--text-3);
+}
+
+.reminder-sub {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.reminder-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.time-input--compact {
+  width: 108px;
+  height: 36px;
+  font-size: 15px;
+  padding: 0 8px;
+}
+
+.select--compact {
+  width: 76px;
+  height: 36px;
+  font-size: 14px;
+  padding: 0 8px;
+}
+
+/* ---------- Голодание ---------- */
+.fasting-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+}
+
+.fasting-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--sleep-soft);
+  color: var(--sleep);
+  flex: none;
+}
+
+.fasting-card-ring {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.fasting-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fasting-card-title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fasting-card-sub {
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-hero {
+  text-align: center;
+  padding: 22px 16px 18px;
+}
+
+.fasting-ring {
+  display: flex;
+  justify-content: center;
+}
+
+.fasting-mode {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.fasting-remain {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-caption {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.fasting-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.fasting-timeline {
+  margin-top: 18px;
+}
+
+.fasting-track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.fasting-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.fasting-seg--fast {
+  background: var(--sleep);
+  opacity: 0.85;
+}
+
+.fasting-seg--eat {
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.fasting-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  border-radius: 1px;
+}
+
+.fasting-track-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-3);
+  margin-top: 6px;
+}
+
+.fasting-kcal-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.fasting-kcal-row > div {
+  flex: 1;
+}
+
+.fasting-kcal-value {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-kcal-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.fasting-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fasting-compare-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.fasting-compare-row > span:first-child {
+  width: 92px;
+  flex: none;
+}
+
+.fasting-compare-row > span:last-child {
+  width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-compare-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.fasting-compare-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sleep);
+  transition: width 0.3s ease;
+}
+
+.fasting-compare-bar--eat > span {
+  background: var(--accent);
+}
+
+.fasting-protocols {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fasting-protocol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1.5px solid transparent;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fasting-protocol.is-active {
+  border-color: var(--sleep);
+  background: var(--sleep-soft);
+}
+
+.fasting-protocol-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fasting-protocol-label {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.fasting-protocol-tag {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.fasting-protocol-check {
+  margin-left: auto;
+  color: var(--sleep);
+  display: grid;
+  place-items: center;
+}
+
+.fasting-protocol-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.fasting-window-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fasting-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fasting-phase {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--card-2);
+  opacity: 0.7;
+}
+
+.fasting-phase.is-active {
+  background: var(--sleep-soft);
+  opacity: 1;
+}
+
+.fasting-phase-hours {
+  width: 54px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+
+.fasting-phase-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fasting-phase-title {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.fasting-phase-text {
+  font-size: 11.5px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+.fasting-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+
+.fasting-text:last-child {
+  margin-bottom: 0;
+}
+
+.fasting-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.fasting-list strong {
+  color: var(--text);
+}
+
+.tone-fasting .ring-progress {
+  stroke: var(--sleep);
+}
+
+.tone-eating .ring-progress {
+  stroke: var(--accent);
+}
+
 /* ---------- Графики ---------- */
 .chart {
   width: 100%;

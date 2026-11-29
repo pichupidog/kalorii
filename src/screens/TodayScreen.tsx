@@ -8,6 +8,7 @@ import { Ring } from '../components/Ring'
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { DecimalInput, Field, TextInput } from '../components/Controls'
+import { FastingCard, FastingScreen } from './FastingScreen'
 
 const MEAL_ICONS = {
   breakfast: 'sunrise',
@@ -30,6 +31,7 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
   const remaining = targets.kcal - totals.kcal
   const streak = streakDays(state.entries)
   const [editing, setEditing] = useState<Entry | null>(null)
+  const [fastingOpen, setFastingOpen] = useState(false)
 
   const percent = targets.kcal > 0 ? Math.round((totals.kcal / targets.kcal) * 100) : 0
 
@@ -96,6 +98,8 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
         ) : null}
       </section>
 
+      <FastingCard onOpen={() => setFastingOpen(true)} />
+
       <div className="meals">
         {MEALS.map((meal) => {
           const items = mealEntries(entries, date, meal.id)
@@ -150,6 +154,7 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
       </div>
 
       <EntryEditor entry={editing} onClose={() => setEditing(null)} />
+      {fastingOpen ? <FastingScreen onClose={() => setFastingOpen(false)} /> : null}
     </div>
   )
 }

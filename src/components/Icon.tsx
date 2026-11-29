@@ -30,6 +30,8 @@ export type IconName =
   | 'import'
   | 'refresh'
   | 'calendar'
+  | 'bell'
+  | 'timer'
 
 const shapes: Record<IconName, ReactNode> = {
   today: (
@@ -153,6 +155,19 @@ const shapes: Record<IconName, ReactNode> = {
     <>
       <rect x="3.5" y="5" width="17" height="16" rx="3.5" />
       <path d="M3.5 10h17M8.5 3v4M15.5 3v4" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M18 8.5a6 6 0 0 0-12 0c0 6.6-2.5 8.5-2.5 8.5h17S18 15.1 18 8.5Z" />
+      <path d="M13.7 20.5a2 2 0 0 1-3.4 0" />
+    </>
+  ),
+  timer: (
+    <>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 10v3.7l2.4 1.5" />
+      <path d="M9.5 2.5h5" />
     </>
   ),
 }

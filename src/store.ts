@@ -2,10 +2,14 @@ import { useSyncExternalStore } from 'react'
 import type {
   AppState,
   Entry,
+  FastingSettings,
   Food,
   MeasureEntry,
   Meal,
+  NotificationSettings,
   Profile,
+  ReminderConfig,
+  ReminderId,
   SleepEntry,
   Targets,
   Theme,
@@ -34,6 +38,37 @@ export function uid(): string {
   return Math.random().toString(36).slice(2) + Date.now().toString(36)
 }
 
+export const DEFAULT_REMINDERS: Record<ReminderId, ReminderConfig> = {
+  breakfast: { enabled: true, time: '07:00', weekday: 1 },
+  snack: { enabled: true, time: '13:00', weekday: 1 },
+  lunch: { enabled: true, time: '16:00', weekday: 1 },
+  dinner: { enabled: true, time: '19:00', weekday: 1 },
+  weight: { enabled: true, time: '06:30', weekday: 1 },
+  measures: { enabled: true, time: '10:00', weekday: 0 },
+}
+
+export const DEFAULT_FREE_FASTING: FastingSettings = {
+  enabled: false,
+  protocol: '16:8',
+  windowStart: '12:00',
+}
+
+function cloneReminders(): Record<ReminderId, ReminderConfig> {
+  const result = {} as Record<ReminderId, ReminderConfig>
+  for (const key of Object.keys(DEFAULT_REMINDERS) as ReminderId[]) {
+    result[key] = { ...DEFAULT_REMINDERS[key] }
+  }
+  return result
+}
+
+function defaultSettings(): AppState['settings'] {
+  return {
+    theme: 'system',
+    notifications: { enabled: true, reminders: cloneReminders() },
+    fasting: { ...DEFAULT_FREE_FASTING },
+  }
+}
+
 function emptyState(): AppState {
   return {
     version: 1,
@@ -45,7 +80,7 @@ function emptyState(): AppState {
     weights: [],
     sleeps: [],
     measures: [],
-    settings: { theme: 'system' },
+    settings: defaultSettings(),
   }
 }
 
@@ -208,7 +243,37 @@ function normalize(raw: unknown): AppState {
   measures.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
 
   const settingsRaw = (r.settings ?? {}) as Record<string, unknown>
-  const theme = str(settingsRaw.theme, 'system') as Theme
+  const themeRaw = str(settingsRaw.theme, 'system') as Theme
+
+  const notificationsRaw = (settingsRaw.notifications ?? {}) as Record<string, unknown>
+  const remindersRaw = (notificationsRaw.reminders ?? {}) as Record<string, unknown>
+  const reminders = cloneReminders()
+  for (const key of Object.keys(reminders) as ReminderId[]) {
+    const item = (remindersRaw[key] ?? {}) as Record<string, unknown>
+    reminders[key] = {
+      enabled: item.enabled !== false,
+      time: /^\d{2}:\d{2}$/.test(str(item.time)) ? str(item.time) : DEFAULT_REMINDERS[key].time,
+      weekday:
+        isNum(item.weekday) && item.weekday >= 0 && item.weekday <= 6
+          ? Math.round(item.weekday)
+          : DEFAULT_REMINDERS[key].weekday,
+    }
+  }
+  const notifications: NotificationSettings = {
+    enabled: notificationsRaw.enabled !== false,
+    reminders,
+  }
+
+  const fastingRaw = (settingsRaw.fasting ?? {}) as Record<string, unknown>
+  const protocols: FastingSettings['protocol'][] = ['14:10', '16:8', '18:6', '20:4', '23:1']
+  const protocolRaw = str(fastingRaw.protocol, '16:8') as FastingSettings['protocol']
+  const fasting: FastingSettings = {
+    enabled: fastingRaw.enabled === true,
+    protocol: protocols.includes(protocolRaw) ? protocolRaw : '16:8',
+    windowStart: /^\d{2}:\d{2}$/.test(str(fastingRaw.windowStart))
+      ? str(fastingRaw.windowStart)
+      : '12:00',
+  }
 
   return {
     version: 1,
@@ -220,7 +285,11 @@ function normalize(raw: unknown): AppState {
     weights,
     sleeps,
     measures,
-    settings: { theme: ['system', 'light', 'dark'].includes(theme) ? theme : 'system' },
+    settings: {
+      theme: ['system', 'light', 'dark'].includes(themeRaw) ? themeRaw : 'system',
+      notifications,
+      fasting,
+    },
   }
 }
 
@@ -404,6 +473,40 @@ export const actions = {
 
   setTheme(theme: Theme): void {
     commit({ ...state, settings: { ...state.settings, theme } })
+  },
+
+  setNotificationsEnabled(enabled: boolean): void {
+    commit({
+      ...state,
+      settings: {
+        ...state.settings,
+        notifications: { ...state.settings.notifications, enabled },
+      },
+    })
+  },
+
+  setReminder(id: ReminderId, patch: Partial<ReminderConfig>): void {
+    const notifications = state.settings.notifications
+    commit({
+      ...state,
+      settings: {
+        ...state.settings,
+        notifications: {
+          ...notifications,
+          reminders: {
+            ...notifications.reminders,
+            [id]: { ...notifications.reminders[id], ...patch },
+          },
+        },
+      },
+    })
+  },
+
+  setFasting(patch: Partial<FastingSettings>): void {
+    commit({
+      ...state,
+      settings: { ...state.settings, fasting: { ...state.settings.fasting, ...patch } },
+    })
   },
 
   exportData(): string {

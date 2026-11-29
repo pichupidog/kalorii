@@ -7,8 +7,10 @@ import { DecimalInput, Field, Segmented, TextInput } from '../components/Control
 import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { ProductLibrarySheet } from './ProductLibrary'
+import { NotificationsScreen } from './NotificationsScreen'
+import { currentPermission } from '../lib/notifications'
 
-const APP_VERSION = '1.3.2'
+const APP_VERSION = '1.4.0'
 
 function buildStamp(): string {
   try {
@@ -28,6 +30,7 @@ export function SettingsScreen() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [targetsOpen, setTargetsOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -152,6 +155,27 @@ export function SettingsScreen() {
       </section>
 
       <section className="card">
+        <button type="button" className="list-row" onClick={() => setNotificationsOpen(true)}>
+          <span className="list-icon">
+            <Icon name="bell" size={19} strokeWidth={1.8} />
+          </span>
+          <span className="list-main">
+            <span className="list-title">Напоминания</span>
+            <span className="list-sub">
+              {currentPermission() !== 'granted'
+                ? 'нужно разрешение на уведомления'
+                : state.settings.notifications.enabled
+                  ? `включено ${Object.values(state.settings.notifications.reminders).filter((item) => item.enabled).length} из 6`
+                  : 'выключены'}
+            </span>
+          </span>
+          <span className="chevron">
+            <Icon name="chevronRight" size={18} strokeWidth={2} />
+          </span>
+        </button>
+
+        <div className="divider" />
+
         <button type="button" className="list-row" onClick={() => setLibraryOpen(true)}>
           <span className="list-icon">
             <Icon name="apple" size={19} strokeWidth={1.8} />
@@ -233,6 +257,9 @@ export function SettingsScreen() {
       <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />
       <TargetsSheet open={targetsOpen} onClose={() => setTargetsOpen(false)} />
       <ProductLibrarySheet open={libraryOpen} onClose={() => setLibraryOpen(false)} />
+      {notificationsOpen ? (
+        <NotificationsScreen onClose={() => setNotificationsOpen(false)} />
+      ) : null}
 
       <Sheet open={resetOpen} title="Сбросить всё?" variant="bottom" onClose={() => setResetOpen(false)}>
         <div className="stack">

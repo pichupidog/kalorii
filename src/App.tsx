@@ -10,6 +10,7 @@ import { BodyScreen } from './screens/BodyScreen'
 import { StatsScreen } from './screens/StatsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { AddFoodSheet } from './screens/AddFoodSheet'
+import { useReminderScheduler } from './lib/notifications'
 
 export function App() {
   const state = useApp()
@@ -35,6 +36,8 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [tab, state.onboarded])
+
+  useReminderScheduler(state.settings.notifications, state.onboarded)
 
   if (!state.onboarded) {
     return (
