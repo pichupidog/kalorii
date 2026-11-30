@@ -1011,12 +1011,13 @@ input[type='search']::-webkit-search-decoration {
 .sheet-title {
   flex: 1;
   text-align: center;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .sheet-head-side {
-  min-width: 74px;
+  min-width: 60px;
   display: flex;
 }
 
@@ -1448,6 +1449,37 @@ input[type='search']::-webkit-search-decoration {
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+/* Настройка «С» / «До» строками: на iOS два поля рядом слипаются */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--sep);
+}
+
+.settings-label {
+  font-size: 15px;
+}
+
+.settings-time {
+  border: 0;
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--text);
+  min-width: 96px;
+  padding: 9px 12px;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   outline: none;
 }
 

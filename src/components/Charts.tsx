@@ -244,21 +244,12 @@ export function DurationBars({ days, goalMinutes = 480, height = 140 }: SleepBar
           const dayPart = day.dayMinutes ?? 0
           const nightHeight = night > 0 ? Math.max(2, (night / maxValue) * innerH) : 0
           const dayHeight = dayPart > 0 ? Math.max(2, (dayPart / maxValue) * innerH) : 0
-          const nightY = padTop + innerH - nightHeight
-          const dayY = nightY - dayHeight
+          // дневной сон — нижняя часть столбика, ночной — над ним
+          const dayY = padTop + innerH - dayHeight
+          const nightY = dayY - nightHeight
 
           return (
             <g key={day.date}>
-              {nightHeight > 0 ? (
-                <rect
-                  x={x}
-                  y={nightY}
-                  width={barWidth}
-                  height={nightHeight}
-                  rx={2}
-                  className="chart-bar chart-bar--sleep"
-                />
-              ) : null}
               {dayHeight > 0 ? (
                 <rect
                   x={x}
@@ -267,6 +258,16 @@ export function DurationBars({ days, goalMinutes = 480, height = 140 }: SleepBar
                   height={dayHeight}
                   rx={2}
                   className="chart-bar chart-bar--sleep-day"
+                />
+              ) : null}
+              {nightHeight > 0 ? (
+                <rect
+                  x={x}
+                  y={nightY}
+                  width={barWidth}
+                  height={nightHeight}
+                  rx={2}
+                  className="chart-bar chart-bar--sleep"
                 />
               ) : null}
             </g>

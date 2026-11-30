@@ -11,7 +11,7 @@ import { NotificationsScreen } from './NotificationsScreen'
 import { ExtraSettingsScreen } from './ExtraSettingsScreen'
 import { currentPermission } from '../lib/notifications'
 
-const APP_VERSION = '1.8.0'
+const APP_VERSION = '1.8.2'
 
 function buildStamp(): string {
   try {
