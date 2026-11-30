@@ -32,6 +32,7 @@ export type IconName =
   | 'calendar'
   | 'bell'
   | 'timer'
+  | 'drop'
 
 const shapes: Record<IconName, ReactNode> = {
   today: (
@@ -169,6 +170,9 @@ const shapes: Record<IconName, ReactNode> = {
       <path d="M12 10v3.7l2.4 1.5" />
       <path d="M9.5 2.5h5" />
     </>
+  ),
+  drop: (
+    <path d="M12 3.2c3.1 3.9 5.4 6.6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3 2.3-5.7 5.4-9.6Z" />
   ),
 }
 

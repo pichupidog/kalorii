@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { DecimalInput, Field, TextInput } from '../components/Controls'
 import { FastingCard, FastingScreen } from './FastingScreen'
+import { WaterCard, WaterScreen } from './WaterScreen'
 
 const MEAL_ICONS = {
   breakfast: 'sunrise',
@@ -32,6 +33,7 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
   const streak = streakDays(state.entries)
   const [editing, setEditing] = useState<Entry | null>(null)
   const [fastingOpen, setFastingOpen] = useState(false)
+  const [waterOpen, setWaterOpen] = useState(false)
 
   const percent = targets.kcal > 0 ? Math.round((totals.kcal / targets.kcal) * 100) : 0
 
@@ -99,6 +101,7 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
       </section>
 
       <FastingCard onOpen={() => setFastingOpen(true)} />
+      <WaterCard onOpen={() => setWaterOpen(true)} />
 
       <div className="meals">
         {MEALS.map((meal) => {
@@ -155,6 +158,7 @@ export function TodayScreen({ date, onDateChange, onAddFood }: TodayScreenProps)
 
       <EntryEditor entry={editing} onClose={() => setEditing(null)} />
       {fastingOpen ? <FastingScreen onClose={() => setFastingOpen(false)} /> : null}
+      {waterOpen ? <WaterScreen onClose={() => setWaterOpen(false)} /> : null}
     </div>
   )
 }

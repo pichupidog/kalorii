@@ -10,7 +10,7 @@ import { ProductLibrarySheet } from './ProductLibrary'
 import { NotificationsScreen } from './NotificationsScreen'
 import { currentPermission } from '../lib/notifications'
 
-const APP_VERSION = '1.6.0'
+const APP_VERSION = '1.7.0'
 
 function buildStamp(): string {
   try {

@@ -106,10 +106,19 @@ export interface MeasureEntry {
   createdAt: number
 }
 
+export type WaterMode = 'numeric' | 'glasses'
+
+export interface WaterSettings {
+  mode: WaterMode
+  /** сколько нужно выпить за день, мл */
+  goalMl: number
+}
+
 export interface Settings {
   theme: Theme
   notifications: NotificationSettings
   fasting: FastingSettings
+  water: WaterSettings
 }
 
 export type ReminderId = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'weight' | 'measures'
@@ -161,6 +170,8 @@ export interface AppState {
   sleeps: SleepEntry[]
   measures: MeasureEntry[]
   fastingSessions: FastingSession[]
+  /** выпитая вода по дням: YYYY-MM-DD → мл */
+  water: Record<string, number>
   settings: Settings
 }
 

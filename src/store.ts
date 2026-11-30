@@ -15,6 +15,7 @@ import type {
   SleepEntry,
   Targets,
   Theme,
+  WaterSettings,
   WeightEntry,
 } from './types'
 import { SEED_FOODS } from './lib/foods'
@@ -71,6 +72,7 @@ function defaultSettings(): AppState['settings'] {
     theme: 'system',
     notifications: { enabled: true, reminders: cloneReminders() },
     fasting: { ...DEFAULT_FASTING },
+    water: { mode: 'glasses', goalMl: 2000 },
   }
 }
 
@@ -86,6 +88,7 @@ function emptyState(): AppState {
     sleeps: [],
     measures: [],
     fastingSessions: [],
+    water: {},
     settings: defaultSettings(),
   }
 }
@@ -306,6 +309,21 @@ function normalize(raw: unknown): AppState {
     : []
   fastingSessions.sort((a, b) => a.endedAt - b.endedAt)
 
+  const waterRaw = (r.water ?? {}) as Record<string, unknown>
+  const water: Record<string, number> = {}
+  for (const [date, value] of Object.entries(waterRaw)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isNum(value)) continue
+    const ml = Math.round(Math.min(10000, Math.max(0, value)))
+    if (ml > 0) water[date] = ml
+  }
+
+  const waterSettingsRaw = (settingsRaw.water ?? {}) as Record<string, unknown>
+  const waterMode = str(waterSettingsRaw.mode, 'glasses') as WaterSettings['mode']
+  const waterSettings: WaterSettings = {
+    mode: waterMode === 'numeric' ? 'numeric' : 'glasses',
+    goalMl: Math.min(5000, Math.max(500, Math.round(num(waterSettingsRaw.goalMl, 2000)))),
+  }
+
   return {
     version: 1,
     onboarded: r.onboarded === true,
@@ -317,10 +335,12 @@ function normalize(raw: unknown): AppState {
     sleeps,
     measures,
     fastingSessions,
+    water,
     settings: {
       theme: ['system', 'light', 'dark'].includes(themeRaw) ? themeRaw : 'system',
       notifications,
       fasting,
+      water: waterSettings,
     },
   }
 }
@@ -587,6 +607,24 @@ export const actions = {
         ...state.settings,
         fasting: { ...state.settings.fasting, activeStart: null, activeProtocol: null },
       },
+    })
+  },
+
+  addWater(ml: number, date: string = todayISO()): void {
+    const current = state.water[date] ?? 0
+    const next = Math.max(0, Math.min(10000, Math.round(current + ml)))
+    commit({ ...state, water: { ...state.water, [date]: next } })
+  },
+
+  setWater(ml: number, date: string = todayISO()): void {
+    const next = Math.max(0, Math.min(10000, Math.round(ml)))
+    commit({ ...state, water: { ...state.water, [date]: next } })
+  },
+
+  setWaterSettings(patch: Partial<WaterSettings>): void {
+    commit({
+      ...state,
+      settings: { ...state.settings, water: { ...state.settings.water, ...patch } },
     })
   },
 
