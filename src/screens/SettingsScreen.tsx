@@ -8,9 +8,10 @@ import { Icon } from '../components/Icon'
 import { Sheet } from '../components/Sheet'
 import { ProductLibrarySheet } from './ProductLibrary'
 import { NotificationsScreen } from './NotificationsScreen'
+import { ExtraSettingsScreen } from './ExtraSettingsScreen'
 import { currentPermission } from '../lib/notifications'
 
-const APP_VERSION = '1.7.0'
+const APP_VERSION = '1.8.0'
 
 function buildStamp(): string {
   try {
@@ -31,6 +32,7 @@ export function SettingsScreen() {
   const [targetsOpen, setTargetsOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [extraOpen, setExtraOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -155,6 +157,21 @@ export function SettingsScreen() {
       </section>
 
       <section className="card">
+        <button type="button" className="list-row" onClick={() => setExtraOpen(true)}>
+          <span className="list-icon">
+            <Icon name="settings" size={19} strokeWidth={1.8} />
+          </span>
+          <span className="list-main">
+            <span className="list-title">Дополнительные настройки</span>
+            <span className="list-sub">
+              ночной сон с {state.settings.sleep.nightStart} до {state.settings.sleep.nightEnd}
+            </span>
+          </span>
+          <span className="chevron">
+            <Icon name="chevronRight" size={18} strokeWidth={2} />
+          </span>
+        </button>
+
         <button type="button" className="list-row" onClick={() => setNotificationsOpen(true)}>
           <span className="list-icon">
             <Icon name="bell" size={19} strokeWidth={1.8} />
@@ -257,6 +274,7 @@ export function SettingsScreen() {
       <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />
       <TargetsSheet open={targetsOpen} onClose={() => setTargetsOpen(false)} />
       <ProductLibrarySheet open={libraryOpen} onClose={() => setLibraryOpen(false)} />
+      {extraOpen ? <ExtraSettingsScreen onClose={() => setExtraOpen(false)} /> : null}
       {notificationsOpen ? (
         <NotificationsScreen onClose={() => setNotificationsOpen(false)} />
       ) : null}

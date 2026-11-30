@@ -199,11 +199,31 @@ export function StatsScreen() {
               </div>
             </div>
 
+            <div className="sleep-stat-row">
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">{formatSleepDuration(sleep.avgNightMinutes)}</span>
+                <span className="sleep-stat-label">ночной сон</span>
+              </div>
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">
+                  {sleep.dayCount > 0 ? formatSleepDuration(sleep.avgDayMinutes) : '—'}
+                </span>
+                <span className="sleep-stat-label">дневной сон</span>
+              </div>
+              <div className="sleep-stat">
+                <span className="sleep-stat-value">{sleep.dayDays}</span>
+                <span className="sleep-stat-label">дней с дневным</span>
+              </div>
+            </div>
+
             <DurationBars days={sleep.nights} goalMinutes={SLEEP_GOAL_MINUTES} height={120} />
 
             <div className="chart-legend">
               <span className="legend-item">
-                <span className="legend-dot legend-dot--sleep" /> сон
+                <span className="legend-dot legend-dot--sleep" /> ночной
+              </span>
+              <span className="legend-item">
+                <span className="legend-dot legend-dot--sleep-day" /> дневной
               </span>
               <span className="legend-item">
                 <span className="legend-line" /> цель 8 ч

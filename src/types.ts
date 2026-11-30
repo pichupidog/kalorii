@@ -75,6 +75,16 @@ export interface WeightEntry {
 /** Ощущение после сна. */
 export type SleepFeeling = 'rested' | 'good' | 'neutral' | 'heavy' | 'broken'
 
+/** Ночной или дневной сон. */
+export type SleepKind = 'night' | 'day'
+
+export interface SleepSettings {
+  /** начало ночного сна, HH:MM */
+  nightStart: string
+  /** конец ночного сна, HH:MM */
+  nightEnd: string
+}
+
 export interface SleepEntry {
   id: string
   /** день пробуждения: сон «за ночь с 27 на 28» относится к 28-му */
@@ -83,6 +93,8 @@ export interface SleepEntry {
   wakeTime: string
   /** длительность в минутах, считается по времени */
   minutes: number
+  /** ночной или дневной */
+  kind: SleepKind
   /** как спалось, 1–5 */
   quality: number
   feeling: SleepFeeling
@@ -119,6 +131,7 @@ export interface Settings {
   notifications: NotificationSettings
   fasting: FastingSettings
   water: WaterSettings
+  sleep: SleepSettings
 }
 
 export type ReminderId = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'weight' | 'measures'

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { actions, useApp } from '../store'
-import type { SleepEntry, SleepFeeling } from '../types'
+import type { SleepEntry, SleepFeeling, SleepKind } from '../types'
 import { addDays, humanDay, todayISO, formatDayShort } from '../lib/date'
 import {
   SLEEP_FEELINGS,
@@ -8,14 +8,17 @@ import {
   calcSleepMinutes,
   feelingLabel,
   formatSleepDuration,
+  parseClockMinutes,
   qualityLabel,
+  sleepKindFor,
+  sleepKindLabel,
   sleepSeries,
   sleepSort,
   sleepSummary,
 } from '../lib/sleep'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
-import { EmptyState, Field, TextInput } from '../components/Controls'
+import { EmptyState, Field, Segmented, TextInput } from '../components/Controls'
 import { DurationBars } from '../components/Charts'
 
 export function SleepScreen() {
@@ -50,7 +53,11 @@ export function SleepScreen() {
           </div>
           <div className="sleep-pills">
             <span className="sleep-pill">
-              <Icon name="moon" size={14} strokeWidth={2} />
+              <Icon name={last.kind === 'day' ? 'sun' : 'moon'} size={14} strokeWidth={2} />
+              {sleepKindLabel(last.kind)}
+            </span>
+            <span className="sleep-pill">
+              <Icon name="sparkle" size={14} strokeWidth={2} />
               {qualityLabel(last.quality)}
             </span>
             <span className="sleep-pill">
@@ -83,12 +90,21 @@ export function SleepScreen() {
           <DurationBars days={series} goalMinutes={SLEEP_GOAL_MINUTES} />
           <div className="chart-legend">
             <span className="legend-item">
-              <span className="legend-dot legend-dot--sleep" /> сон
+              <span className="legend-dot legend-dot--sleep" /> ночной
+            </span>
+            <span className="legend-item">
+              <span className="legend-dot legend-dot--sleep-day" /> дневной
             </span>
             <span className="legend-item">
               <span className="legend-line" /> цель 8 ч
             </span>
           </div>
+          {summary.dayCount > 0 ? (
+            <p className="form-note">
+              Дневной сон за 14 дней: {formatSleepDuration(summary.dayTotal)} · дней с дневным сном:{' '}
+              {summary.dayDays} · в среднем {formatSleepDuration(summary.avgDayMinutes)} за раз.
+            </p>
+          ) : null}
         </section>
       ) : null}
 
@@ -153,7 +169,8 @@ function SleepRow({
           {wide ? `${formatDayShort(sleep.date)} · ${humanDay(sleep.date)}` : humanDay(sleep.date)}
         </span>
         <span className="sleep-row-sub">
-          {sleep.bedTime} → {sleep.wakeTime} · {qualityLabel(sleep.quality).toLowerCase()}
+          {sleepKindLabel(sleep.kind).toLowerCase()} · {sleep.bedTime} → {sleep.wakeTime} ·{' '}
+          {qualityLabel(sleep.quality).toLowerCase()}
         </span>
       </span>
       <span className="sleep-row-duration">{formatSleepDuration(sleep.minutes)}</span>
@@ -162,10 +179,25 @@ function SleepRow({
   )
 }
 
+/** Сдвиг времени на минуты (с переходом через полночь). */
+function shiftTime(time: string, deltaMinutes: number): string {
+  const start = parseClockMinutes(time)
+  if (start === null) return time
+  const total = (start + deltaMinutes + 24 * 60) % (24 * 60)
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
 function SleepSheet({ entry, onClose }: { entry: SleepEntry | null; onClose: () => void }) {
+  const state = useApp()
+  const sleepSettings = state.settings.sleep
   const [date, setDate] = useState(entry?.date ?? todayISO())
   const [bedTime, setBedTime] = useState(entry?.bedTime ?? '23:30')
   const [wakeTime, setWakeTime] = useState(entry?.wakeTime ?? '07:00')
+  const [kind, setKind] = useState<SleepKind>(
+    entry?.kind ?? sleepKindFor(entry?.bedTime ?? '23:30', sleepSettings),
+  )
+  const [kindTouched, setKindTouched] = useState(Boolean(entry))
+  const [wakeTouched, setWakeTouched] = useState(Boolean(entry))
   const [quality, setQuality] = useState(entry?.quality ?? 3)
   const [feeling, setFeeling] = useState<SleepFeeling>(entry?.feeling ?? 'neutral')
   const [energy, setEnergy] = useState(entry?.energy ?? 6)
@@ -174,9 +206,32 @@ function SleepSheet({ entry, onClose }: { entry: SleepEntry | null; onClose: () 
   const minutes = calcSleepMinutes(bedTime, wakeTime)
   const valid = minutes > 0 && minutes <= 24 * 60
 
+  const changeBedTime = (value: string) => {
+    setBedTime(value)
+    const nextKind = kindTouched ? kind : sleepKindFor(value, sleepSettings)
+    if (!kindTouched) setKind(nextKind)
+    if (!wakeTouched) setWakeTime(shiftTime(value, nextKind === 'day' ? 90 : 480))
+  }
+
+  const changeKind = (value: SleepKind) => {
+    setKind(value)
+    setKindTouched(true)
+    if (!wakeTouched) setWakeTime(shiftTime(bedTime, value === 'day' ? 90 : 480))
+  }
+
   const save = () => {
     if (!valid) return
-    const payload = { date, bedTime, wakeTime, minutes, quality, feeling, energy, note: note.trim() }
+    const payload = {
+      date,
+      bedTime,
+      wakeTime,
+      minutes,
+      kind,
+      quality,
+      feeling,
+      energy,
+      note: note.trim(),
+    }
     if (entry) actions.updateSleep(entry.id, payload)
     else actions.addSleep(payload)
     onClose()
@@ -223,7 +278,7 @@ function SleepSheet({ entry, onClose }: { entry: SleepEntry | null; onClose: () 
               className="time-input"
               type="time"
               value={bedTime}
-              onChange={(event) => setBedTime(event.target.value)}
+              onChange={(event) => changeBedTime(event.target.value)}
             />
           </label>
           <label className="time-field">
@@ -232,7 +287,10 @@ function SleepSheet({ entry, onClose }: { entry: SleepEntry | null; onClose: () 
               className="time-input"
               type="time"
               value={wakeTime}
-              onChange={(event) => setWakeTime(event.target.value)}
+              onChange={(event) => {
+                setWakeTime(event.target.value)
+                setWakeTouched(true)
+              }}
             />
           </label>
         </div>
@@ -241,6 +299,21 @@ function SleepSheet({ entry, onClose }: { entry: SleepEntry | null; onClose: () 
           <span className="sleep-total-value">{formatSleepDuration(minutes)}</span>
           <span className="sleep-total-label">длительность</span>
         </div>
+
+        <Field
+          label="Какой это сон"
+          hint={`Ночью считается сон с ${sleepSettings.nightStart} до ${sleepSettings.nightEnd} — тип подставляется сам, но его можно поменять`}
+        >
+          <Segmented
+            value={kind}
+            onChange={changeKind}
+            options={[
+              { id: 'night', label: 'Ночной' },
+              { id: 'day', label: 'Дневной' },
+            ]}
+            ariaLabel="Тип сна"
+          />
+        </Field>
 
         <div className="field">
           <span className="field-label">Как спалось</span>

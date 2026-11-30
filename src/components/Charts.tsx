@@ -225,21 +225,51 @@ export function DurationBars({ days, goalMinutes = 480, height = 140 }: SleepBar
           vectorEffect="non-scaling-stroke"
         />
         {days.map((day, index) => {
-          const barHeight = day.minutes > 0 ? Math.max(3, (day.minutes / maxValue) * innerH) : 2
           const x = index * (barWidth + gap)
-          const y = padTop + innerH - barHeight
-          const classes = ['chart-bar', 'chart-bar--sleep']
-          if (!day.logged) classes.push('is-empty')
+          if (!day.logged) {
+            return (
+              <rect
+                key={day.date}
+                x={x}
+                y={padTop + innerH - 2}
+                width={barWidth}
+                height={2}
+                rx={1}
+                className="chart-bar chart-bar--sleep is-empty"
+              />
+            )
+          }
+
+          const night = day.nightMinutes ?? day.minutes
+          const dayPart = day.dayMinutes ?? 0
+          const nightHeight = night > 0 ? Math.max(2, (night / maxValue) * innerH) : 0
+          const dayHeight = dayPart > 0 ? Math.max(2, (dayPart / maxValue) * innerH) : 0
+          const nightY = padTop + innerH - nightHeight
+          const dayY = nightY - dayHeight
+
           return (
-            <rect
-              key={day.date}
-              x={x}
-              y={y}
-              width={barWidth}
-              height={barHeight}
-              rx={2}
-              className={classes.join(' ')}
-            />
+            <g key={day.date}>
+              {nightHeight > 0 ? (
+                <rect
+                  x={x}
+                  y={nightY}
+                  width={barWidth}
+                  height={nightHeight}
+                  rx={2}
+                  className="chart-bar chart-bar--sleep"
+                />
+              ) : null}
+              {dayHeight > 0 ? (
+                <rect
+                  x={x}
+                  y={dayY}
+                  width={barWidth}
+                  height={dayHeight}
+                  rx={2}
+                  className="chart-bar chart-bar--sleep-day"
+                />
+              ) : null}
+            </g>
           )
         })}
       </svg>

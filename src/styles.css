@@ -17,6 +17,7 @@
   --c: #32ade6;
   --sleep: #5e5ce6;
   --sleep-soft: rgba(94, 92, 230, 0.13);
+  --sleep-day: #a8a6f8;
   --body-1: #7b79f0;
   --body-2: #6b8ef2;
   --body-3: #57c4f2;
@@ -49,6 +50,7 @@
   --danger: #ff453a;
   --sleep: #8a88f7;
   --sleep-soft: rgba(138, 136, 247, 0.18);
+  --sleep-day: #bab8ff;
   --body-1: #8f8dfa;
   --body-2: #7ea2fa;
   --body-3: #66cdf8;
@@ -1578,8 +1580,16 @@ input[type='search']::-webkit-search-decoration {
   fill: var(--sleep);
 }
 
+.chart-bar.chart-bar--sleep-day {
+  fill: var(--sleep-day);
+}
+
 .legend-dot.legend-dot--sleep {
   background: var(--sleep);
+}
+
+.legend-dot.legend-dot--sleep-day {
+  background: var(--sleep-day);
 }
 
 /* ---------- Тело и обхваты ---------- */
@@ -2880,6 +2890,12 @@ input[type='search']::-webkit-search-decoration {
   width: 100%;
   text-align: left;
   padding: 8px 0;
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--sep);
+  padding-top: 12px;
+  margin-top: 4px;
 }
 
 .list-icon {

@@ -13,6 +13,7 @@ import type {
   ReminderConfig,
   ReminderId,
   SleepEntry,
+  SleepSettings,
   Targets,
   Theme,
   WaterSettings,
@@ -21,7 +22,7 @@ import type {
 import { SEED_FOODS } from './lib/foods'
 import { autoTargets } from './lib/calc'
 import { todayISO } from './lib/date'
-import { calcSleepMinutes } from './lib/sleep'
+import { DEFAULT_SLEEP_SETTINGS, calcSleepMinutes, parseClockMinutes, sleepKindFor } from './lib/sleep'
 import { fastingProtocol } from './lib/fasting'
 
 const STORAGE_KEY = 'calorie-app.v1'
@@ -73,6 +74,7 @@ function defaultSettings(): AppState['settings'] {
     notifications: { enabled: true, reminders: cloneReminders() },
     fasting: { ...DEFAULT_FASTING },
     water: { mode: 'glasses', goalMl: 2000 },
+    sleep: { ...DEFAULT_SLEEP_SETTINGS },
   }
 }
 
@@ -150,7 +152,7 @@ function normalizeWeight(raw: unknown): WeightEntry | null {
   }
 }
 
-function normalizeSleep(raw: unknown): SleepEntry | null {
+function normalizeSleep(raw: unknown, sleepSettings: SleepSettings): SleepEntry | null {
   if (!raw || typeof raw !== 'object') return null
   const s = raw as Record<string, unknown>
   const date = str(s.date)
@@ -159,12 +161,14 @@ function normalizeSleep(raw: unknown): SleepEntry | null {
   const wakeTime = /^\d{2}:\d{2}$/.test(str(s.wakeTime)) ? str(s.wakeTime) : '07:00'
   const feeling = str(s.feeling, 'neutral')
   const allowed: SleepEntry['feeling'][] = ['rested', 'good', 'neutral', 'heavy', 'broken']
+  const kindRaw = str(s.kind)
   return {
     id: str(s.id) || uid(),
     date,
     bedTime,
     wakeTime,
     minutes: Math.min(24 * 60, Math.max(1, Math.round(num(s.minutes, calcSleepMinutes(bedTime, wakeTime))))),
+    kind: kindRaw === 'day' || kindRaw === 'night' ? kindRaw : sleepKindFor(bedTime, sleepSettings),
     quality: Math.min(5, Math.max(1, Math.round(num(s.quality, 3)))),
     feeling: allowed.includes(feeling as SleepEntry['feeling'])
       ? (feeling as SleepEntry['feeling'])
@@ -258,8 +262,17 @@ function normalize(raw: unknown): AppState {
     : []
   weights.sort((a, b) => a.date.localeCompare(b.date))
 
+  const settingsRaw = (r.settings ?? {}) as Record<string, unknown>
+  const sleepRaw = (settingsRaw.sleep ?? {}) as Record<string, unknown>
+  const sleepNightStart = str(sleepRaw.nightStart)
+  const sleepNightEnd = str(sleepRaw.nightEnd)
+  const sleepSettings: SleepSettings = {
+    nightStart: parseClockMinutes(sleepNightStart) !== null ? sleepNightStart : DEFAULT_SLEEP_SETTINGS.nightStart,
+    nightEnd: parseClockMinutes(sleepNightEnd) !== null ? sleepNightEnd : DEFAULT_SLEEP_SETTINGS.nightEnd,
+  }
+
   const sleeps: SleepEntry[] = Array.isArray(r.sleeps)
-    ? (r.sleeps.map(normalizeSleep).filter(Boolean) as SleepEntry[])
+    ? (r.sleeps.map((item) => normalizeSleep(item, sleepSettings)).filter(Boolean) as SleepEntry[])
     : []
   sleeps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
 
@@ -268,7 +281,6 @@ function normalize(raw: unknown): AppState {
     : []
   measures.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
 
-  const settingsRaw = (r.settings ?? {}) as Record<string, unknown>
   const themeRaw = str(settingsRaw.theme, 'system') as Theme
 
   const notificationsRaw = (settingsRaw.notifications ?? {}) as Record<string, unknown>
@@ -341,6 +353,7 @@ function normalize(raw: unknown): AppState {
       notifications,
       fasting,
       water: waterSettings,
+      sleep: sleepSettings,
     },
   }
 }
@@ -625,6 +638,13 @@ export const actions = {
     commit({
       ...state,
       settings: { ...state.settings, water: { ...state.settings.water, ...patch } },
+    })
+  },
+
+  setSleepSettings(patch: Partial<SleepSettings>): void {
+    commit({
+      ...state,
+      settings: { ...state.settings, sleep: { ...state.settings.sleep, ...patch } },
     })
   },
 

@@ -1,4 +1,4 @@
-import type { SleepEntry, SleepFeeling } from '../types'
+import type { SleepEntry, SleepFeeling, SleepKind, SleepSettings } from '../types'
 import { addDays, daysBetween, todayISO } from './date'
 import { round1 } from './calc'
 
@@ -14,6 +14,36 @@ export const SLEEP_FEELINGS: { id: SleepFeeling; label: string }[] = [
 
 /** Цель по сну — 8 часов. */
 export const SLEEP_GOAL_MINUTES = 8 * 60
+
+/** Ночью считается сон, начавшийся в этом промежутке. */
+export const DEFAULT_SLEEP_SETTINGS: SleepSettings = { nightStart: '22:00', nightEnd: '11:00' }
+
+export function parseClockMinutes(value: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim())
+  if (!match) return null
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  if (hours > 23 || minutes > 59) return null
+  return hours * 60 + minutes
+}
+
+/** Попадает ли время засыпания в ночное окно (оно может переходить через полночь). */
+export function isNightStart(bedTime: string, settings: SleepSettings): boolean {
+  const bed = parseClockMinutes(bedTime)
+  const from = parseClockMinutes(settings.nightStart)
+  const to = parseClockMinutes(settings.nightEnd)
+  if (bed === null || from === null || to === null) return true
+  if (from === to) return true
+  return from < to ? bed >= from && bed < to : bed >= from || bed < to
+}
+
+export function sleepKindFor(bedTime: string, settings: SleepSettings): SleepKind {
+  return isNightStart(bedTime, settings) ? 'night' : 'day'
+}
+
+export function sleepKindLabel(kind: SleepKind): string {
+  return kind === 'day' ? 'Дневной' : 'Ночной'
+}
 
 /** Длительность сна по времени засыпания и подъёма (переход через полночь учтён). */
 export function calcSleepMinutes(bedTime: string, wakeTime: string): number {
@@ -56,18 +86,32 @@ export function feelingLabel(feeling: SleepFeeling): string {
 export interface SleepDay {
   date: string
   minutes: number
+  /** разбивка по типу сна (у графиков без разбивки поля пустые) */
+  nightMinutes?: number
+  dayMinutes?: number
   logged: boolean
 }
 
-/** Сумма сна по дням за период (дневной сон складывается с ночным). */
+/** Сумма сна по дням за период с разбивкой на ночной и дневной. */
 export function sleepSeries(sleeps: SleepEntry[], from: string, to: string): SleepDay[] {
   const count = daysBetween(from, to) + 1
   const days: SleepDay[] = []
   for (let index = 0; index < count; index += 1) {
     const date = addDays(from, index)
     const items = sleeps.filter((sleep) => sleep.date === date)
-    const minutes = items.reduce((sum, sleep) => sum + sleep.minutes, 0)
-    days.push({ date, minutes, logged: items.length > 0 })
+    const nightMinutes = items
+      .filter((sleep) => sleep.kind !== 'day')
+      .reduce((sum, sleep) => sum + sleep.minutes, 0)
+    const dayMinutes = items
+      .filter((sleep) => sleep.kind === 'day')
+      .reduce((sum, sleep) => sum + sleep.minutes, 0)
+    days.push({
+      date,
+      minutes: nightMinutes + dayMinutes,
+      nightMinutes,
+      dayMinutes,
+      logged: items.length > 0,
+    })
   }
   return days
 }
@@ -81,6 +125,14 @@ export interface SleepSummary {
   avgPerNight: number
   bestQuality: number
   nights: SleepDay[]
+  nightCount: number
+  dayCount: number
+  nightTotal: number
+  dayTotal: number
+  dayDays: number
+  avgNightMinutes: number
+  avgDayMinutes: number
+  avgDayPerDay: number
 }
 
 export function sleepSummary(sleeps: SleepEntry[], days: number): SleepSummary {
@@ -91,6 +143,12 @@ export function sleepSummary(sleeps: SleepEntry[], days: number): SleepSummary {
   const totalMinutes = inPeriod.reduce((sum, sleep) => sum + sleep.minutes, 0)
   const loggedNights = nights.filter((night) => night.logged)
   const nightCount = loggedNights.length
+
+  const nightItems = inPeriod.filter((sleep) => sleep.kind !== 'day')
+  const dayItems = inPeriod.filter((sleep) => sleep.kind === 'day')
+  const nightTotal = nightItems.reduce((sum, sleep) => sum + sleep.minutes, 0)
+  const dayTotal = dayItems.reduce((sum, sleep) => sum + sleep.minutes, 0)
+  const dayDays = new Set(dayItems.map((sleep) => sleep.date)).size
 
   return {
     count: inPeriod.length,
@@ -107,6 +165,14 @@ export function sleepSummary(sleeps: SleepEntry[], days: number): SleepSummary {
         : 0,
     bestQuality: inPeriod.reduce((best, sleep) => Math.max(best, sleep.quality), 0),
     nights,
+    nightCount: nightItems.length,
+    dayCount: dayItems.length,
+    nightTotal,
+    dayTotal,
+    dayDays,
+    avgNightMinutes: nightItems.length > 0 ? Math.round(nightTotal / nightItems.length) : 0,
+    avgDayMinutes: dayItems.length > 0 ? Math.round(dayTotal / dayItems.length) : 0,
+    avgDayPerDay: dayDays > 0 ? Math.round(dayTotal / dayDays) : 0,
   }
 }
 
